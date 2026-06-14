@@ -1,0 +1,11 @@
+.agents/
+.claude/
+.superpowers/
+src/
+design-system/
+*.config.json
+tailwind.config.ts
+index-v*.html
+*.png
+每日打卡/
+AGENTS.md

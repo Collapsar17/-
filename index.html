@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<!--
+============================================================================
+  女帝起居注 v2.0 — 人生史书系统
+  设计系统: design-system/MASTER.md v2.0 (科学文学主义 · 24 色令牌)
+  PWA: 可安装到手机主屏幕 · 完全离线 · 数据属于用户
+  Schema: v3.0 (新增 pillar 字段)
+============================================================================
+  产品本质: 不是打卡软件，是人生史书系统。
+  核心体验: 用户不是在完成任务，而是在书写属于自己的人生史书。
+============================================================================
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>女帝起居注</title>
+
+<!-- PWA Meta -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="起居注">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161312" media="(prefers-color-scheme: dark)">
+<meta name="description" content="人生史书系统 · 朕的数据在本地 · 永不联网">
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuWls+W4neLotbflsYbms6giLAogICJzaG9ydF9uYW1lIjogIui1t+WxhuazqCIsCiAgInN0YXJ0X3VybCI6ICIuLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI0Y4RjZGMSIsCiAgInRoZW1lX2NvbG9yIjogIiNGOEY2RjEiLAogICJpY29ucyI6IFt7CiAgICAic3JjIjogImRhdGE6aW1hZ2Uvc3ZnK3htbCw8c3ZnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zycgdmlld0JveD0nMCAwIDEwMCAxMDAnPjx0ZXh0IHk9Jy44ZW0nIGZvbnQtc2l6ZT0nODAnPuWPsTwvdGV4dD48L3N2Zz4iLAogICAgInNpemVzIjogIjE5MngxOTIiLAogICAgInR5cGUiOiAiaW1hZ2Uvc3ZnK3htbCIKICB9XQp9">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --brand: var(--color-celadon); --brand-dark: #5A6D5E; --brand-light: #F0F4F0;
+  --orange: #C67A2E; --orange-light: #FDF3E8; --blue: #3D5A80; --blue-light: #EDF2F8;
+  --red: #B93A32; --red-light: #FDF0ED; --purple: #6B3A6B;
+  --color-paper: #F8F6F1; --color-obsidian: #161312; --color-ink: #1C1C1C;
+  --color-ink-soft: #5C5650; --color-ink-muted: #8A8278; --color-ink-inverse: #EDE8E1;
+  --color-ink-inverse-soft: #B5AEA5; --color-celadon: #6B7D6E; --color-celadon-sub: #8A9A8C;
+  --color-celadon-dark: #8DAF90; --color-slate: #4B5563; --color-slate-sub: #6B7A8A;
+  --color-cinnabar: #B93A32; --color-cinnabar-bg: #FDF0ED; --color-cinnabar-dark: #D4544C;
+  --color-cinnabar-bg-dark: #3D1A17; --color-success: #5B8C5A; --color-success-bg: #EDF5EC;
+  --color-caution: #C67A2E; --color-caution-bg: #FDF3E8; --color-border: #E5E0D6;
+  --color-border-sub: #F0ECE5; --color-border-dark: #3D3832; --color-surface: #FDFCF8;
+  --color-surface-alt: #F4F1EA; --color-surface-dark: #1E1B19; --color-surface-alt-dark: #24211E;
+  --color-mist: #F5F2EC; --color-mist-dark: #1A1715;
+  --bg: var(--color-paper); --card: var(--color-surface); --card-hover: #FDF9F4;
+  --text: var(--color-ink); --text-secondary: var(--color-ink-soft); --text-tertiary: var(--color-ink-muted);
+  --border: var(--color-border); --border-focus: var(--color-celadon);
+  --shadow-sm: none; --shadow: none; --shadow-lg: 0 16px 48px rgba(28,28,28,0.12);
+  --overlay-bg: rgba(22,19,18,0.5); --banner-bg: #FDF5ED; --banner-text: #8B5A2B;
+  --banner-border: #E8C8A0; --disabled-bg: #F2EDE5;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --radius-sm: 2px; --radius-md: 4px; --radius-lg: 6px; --radius-xl: 8px; --radius-full: 9999px;
+  --ease-spring: cubic-bezier(0.16,1,0.3,1); --ease-out: cubic-bezier(0,0,0.2,1); --ease-in: cubic-bezier(0.4,0,1,1);
+  --duration-instant: 80ms; --duration-fast: 150ms; --duration-normal: 250ms; --duration-slow: 350ms;
+  --green: var(--color-celadon); --green-dark: var(--brand-dark); --green-light: var(--brand-light);
+  --text-light: var(--color-ink-soft); --text-muted: var(--color-ink-muted); --blue-dark: #2D4A6E;
+  --radius: 4px; --radius-pill: 20px;
+  --transition-fast: var(--duration-fast) var(--ease-out); --transition-normal: var(--duration-normal) var(--ease-out); --transition-slow: var(--duration-slow) var(--ease-out);
+}
+[data-theme="dark"] {
+  --bg: var(--color-obsidian); --card: var(--color-surface-dark); --card-hover: var(--color-surface-alt-dark);
+  --text: var(--color-ink-inverse); --text-secondary: var(--color-ink-inverse-soft); --text-muted: #6B6058;
+  --border: var(--color-border-dark); --shadow-lg: 0 16px 48px rgba(0,0,0,0.6); --overlay-bg: rgba(10,5,5,0.75);
+  --banner-bg: #2D1F10; --banner-text: #D4A050; --banner-border: #5A3A15; --disabled-bg: #1F1812;
+  --brand-light: #1A2A1E; --orange-light: #2D1A0A; --blue-light: #151D2A; --red-light: #2D1010; --green-light: #1A2A1E; --border-focus: var(--color-celadon-dark);
+}
+.skip-link{position:absolute;top:-100px;left:1rem;background:var(--color-celadon);color:white;padding:.5rem 1rem;border-radius:var(--radius-sm);z-index:9999;font-size:.85rem;text-decoration:none;transition:top .2s;font-family:system-ui,sans-serif}
+.skip-link:focus{top:.5rem}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Serif SC','Songti SC','STSong','SimSun',serif;margin:0;padding:0;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;transition:background var(--transition-normal),color var(--transition-normal)}
+header{background:transparent;color:var(--text);padding:2rem 1.5rem 1rem;text-align:center;border-bottom:1px solid var(--border);position:relative}
+header h1{font-family:'Noto Serif SC','Songti SC',serif;font-size:1.6rem;font-weight:700;letter-spacing:.06em;color:var(--text)}
+header .header-subtitle{font-family:system-ui,-apple-system,'PingFang SC',sans-serif;font-size:.7rem;color:var(--text-tertiary);margin-top:.25rem;letter-spacing:.08em;text-transform:uppercase}
+header .today-date{font-size:.7rem;color:var(--text-tertiary);margin-top:.4rem;font-family:system-ui,sans-serif}
+.welcome-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--overlay-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1.5rem;animation:fadeIn var(--duration-normal) var(--ease-out)}
+.welcome-card{background:var(--card);border-radius:var(--radius-lg);padding:2rem 1.5rem 1.5rem;max-width:420px;width:100%;box-shadow:var(--shadow-lg);animation:popIn .4s var(--ease-spring)}
+.welcome-card h2{font-size:1.2rem;text-align:center;margin-bottom:.25rem}
+.welcome-card .welcome-sub{text-align:center;font-size:.72rem;color:var(--text-secondary);margin-bottom:.75rem;font-family:'Noto Serif SC',serif;line-height:1.8}
+.welcome-avatar{text-align:center;font-size:2.5rem;margin-bottom:.5rem}
+.welcome-character-name{text-align:right;font-size:.65rem;color:var(--text-tertiary);margin-bottom:.75rem;font-family:system-ui,sans-serif;font-style:italic}
+.welcome-next{display:block;width:100%;padding:.6rem;border-radius:var(--radius-sm);font-size:.9rem;font-family:inherit;background:var(--color-celadon);color:white;border:none;cursor:pointer}
+.welcome-next:hover{background:var(--brand-dark)}
+.welcome-card label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.3rem;color:var(--text);font-family:system-ui,sans-serif}
+.welcome-card input[type="text"]{width:100%;padding:.6rem .75rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.9rem;font-family:inherit;outline:none;margin-bottom:1rem;transition:border-color .2s;background:var(--bg)}
+.welcome-card input[type="text"]:focus{border-color:var(--color-celadon)}
+.welcome-templates{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.welcome-template{padding:.4rem .7rem;border:1.5px solid var(--border);border-radius:var(--radius-full);font-size:.78rem;cursor:pointer;background:var(--card);transition:all .2s;font-family:inherit;user-select:none}
+.welcome-template:hover{border-color:var(--color-celadon);background:var(--green-light)}
+.welcome-template.selected{border-color:var(--color-celadon);background:var(--green-light);color:var(--color-celadon);font-weight:600}
+.welcome-actions{display:flex;gap:.5rem}
+.welcome-actions button{flex:1;padding:.65rem;border-radius:var(--radius-sm);font-size:.9rem;font-family:inherit}
+.welcome-actions .btn-primary{background:var(--color-celadon);color:white;border:none;cursor:pointer}
+.welcome-actions .btn-primary:hover{background:var(--brand-dark)}
+.welcome-actions .btn-ghost{background:transparent;color:var(--text-secondary);border:none;cursor:pointer}
+.welcome-actions .btn-ghost:hover{color:var(--text)}
+.dragon-vein-wrap{padding:.5rem 1.5rem 0;max-width:600px;margin:0 auto}
+.dragon-vein-line{border-top:1px solid var(--color-celadon);position:relative;height:0}
+.dragon-vein-line .tick{position:absolute;top:0;width:2px;height:6px;background:var(--color-cinnabar);transform:translateY(-50%)}
+[data-theme="dark"] .dragon-vein-line .tick{height:8px}
+.stats-dashboard{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;padding:.75rem 1rem 0;max-width:600px;margin:0 auto}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.8rem 1rem;box-shadow:none;cursor:default;transition:border-color var(--duration-fast)}
+.stat-card:hover{border-color:var(--color-celadon)}
+.stat-card:first-child{grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
+.stat-card .stat-value{font-family:'Noto Serif SC',serif;font-size:1.8rem;font-weight:900;color:var(--color-celadon);line-height:1.15}
+.stat-card .stat-value.streak{color:var(--color-cinnabar);font-size:2.2rem}
+.stat-card .stat-value.total{color:var(--text-secondary)}
+.stat-card .stat-label{font-size:.65rem;color:var(--text-tertiary);margin-top:.15rem;font-family:system-ui,sans-serif}
+.tab-nav{display:flex;max-width:600px;margin:.75rem auto 0;padding:0 1rem;gap:.25rem}
+.tab-btn{flex:1;padding:.5rem 0;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--text-tertiary);font-size:.8rem;font-weight:500;cursor:pointer;transition:all var(--duration-fast) var(--ease-out);font-family:system-ui,sans-serif;letter-spacing:.04em}
+.tab-btn.active{color:var(--color-celadon);border-bottom-color:var(--color-celadon);font-weight:600}
+.tab-btn:hover:not(.active){color:var(--text-secondary)}
+.npc-btn{flex:0 0 auto;padding:.3rem .4rem;border:none;border-bottom:2px solid transparent;background:transparent;font-size:.9rem;cursor:pointer;transition:all var(--duration-fast)}
+.npc-btn:hover{opacity:.7}
+.npc-modal{position:fixed;inset:0;background:var(--overlay-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:1.5rem}
+.npc-modal.open{display:flex}
+.npc-modal-card{background:var(--card);border-radius:var(--radius-lg);padding:1.25rem;max-width:380px;width:100%;box-shadow:var(--shadow-lg);animation:popIn .35s var(--ease-spring)}
+.npc-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.npc-modal-title{font-size:.85rem;font-weight:600;color:var(--text);font-family:system-ui,sans-serif}
+.npc-modal-close{background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--text-tertiary);padding:.2rem;min-height:auto;line-height:1}
+.npc-modal-close:hover{color:var(--text)}
+.date-nav{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:.75rem;padding:.5rem;background:var(--card);border-radius:var(--radius-sm);flex-wrap:wrap}
+.date-nav-btn{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;font-family:inherit}
+.date-nav-btn:hover{background:var(--green-light);border-color:var(--color-celadon)}
+.date-nav-btn:disabled{opacity:.25;cursor:not-allowed}
+.date-nav-btn:disabled:hover{background:var(--bg)}
+.date-nav-display{font-weight:600;font-size:.9rem;min-width:130px;text-align:center;color:var(--text)}
+.date-nav-today{background:var(--color-celadon);color:white;border:none;border-radius:14px;padding:.3rem .75rem;font-size:.75rem;cursor:pointer;font-family:system-ui,sans-serif;transition:background .15s}
+.date-nav-today:hover{background:var(--brand-dark)}
+.readonly-banner{background:var(--banner-bg);color:var(--banner-text);text-align:center;padding:.5rem 1rem;border-radius:var(--radius-sm);font-size:.75rem;margin-bottom:.75rem;border:1px solid var(--banner-border);font-family:system-ui,sans-serif}
+main{padding:0 1rem 1rem;max-width:600px;margin:0 auto}
+.pillar-select-row{display:flex;gap:.35rem;margin-bottom:.4rem}
+.pillar-select-row .pillar-opt{flex:1;padding:.3rem .2rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.7rem;cursor:pointer;text-align:center;background:var(--card);font-family:system-ui,sans-serif;transition:all .15s;color:var(--text-secondary)}
+.pillar-opt:hover{border-color:var(--color-celadon)}
+.pillar-opt.selected{border-color:var(--color-celadon);background:var(--green-light);color:var(--color-celadon);font-weight:600}
+.goals-section{margin-bottom:1rem}
+.goals-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.goals-header .goals-title{font-size:.8rem;font-weight:600;color:var(--text-secondary);font-family:system-ui,sans-serif;letter-spacing:.06em}
+.goals-toggle{font-size:.7rem;color:var(--color-celadon);cursor:pointer;user-select:none;font-family:system-ui,sans-serif}
+.goals-toggle:hover{color:var(--brand-dark)}
+.goal-card{background:var(--card);border-radius:var(--radius-sm);padding:.8rem 1rem;margin-bottom:8px;border-left:3px solid var(--color-celadon)}
+.goal-card.long{border-left-color:var(--purple)}
+.goal-card.mid{border-left-color:#3D5A80}
+.goal-card.short{border-left-color:var(--color-celadon)}
+.goal-card .goal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.35rem}
+.goal-card .goal-name{font-size:.85rem;font-weight:600;flex:1}
+.goal-card .goal-badge{font-size:.62rem;padding:.12rem .45rem;border-radius:10px;font-weight:600;white-space:nowrap;margin-left:.5rem;font-family:system-ui,sans-serif}
+.goal-card .goal-badge.long{background:#f3e5f5;color:#9C27B0}
+.goal-card .goal-badge.mid{background:#e3f2fd;color:#1976D2}
+.goal-card .goal-badge.short{background:var(--green-light);color:var(--color-celadon)}
+.goal-card .goal-progress{margin-bottom:.25rem}
+.goal-card .goal-progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.goal-card .goal-progress-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.goal-card .goal-progress-fill.long{background:linear-gradient(90deg,#ce93d8,#9C27B0)}
+.goal-card .goal-progress-fill.mid{background:linear-gradient(90deg,#64b5f6,#1976D2)}
+.goal-card .goal-progress-fill.short{background:linear-gradient(90deg,var(--color-celadon),var(--brand-dark))}
+.goal-card .goal-stats{font-size:.65rem;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;font-family:system-ui,sans-serif}
+.goal-card .goal-delete{background:transparent;color:#ccc;font-size:.75rem;padding:.1rem .3rem;cursor:pointer;line-height:1;border:none}
+.goal-card .goal-delete:hover{color:var(--color-cinnabar);background:transparent}
+.add-goal-form{background:var(--card);border-radius:var(--radius-sm);padding:.75rem .85rem;margin-bottom:.5rem;display:none;border:1px solid var(--border)}
+.add-goal-form.open{display:block}
+.add-goal-form input{width:100%;padding:.5rem .65rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.85rem;font-family:inherit;outline:none;margin-bottom:.5rem;transition:border-color .2s;background:var(--bg)}
+.add-goal-form input:focus{border-color:var(--color-celadon)}
+.add-goal-form .goal-level-select{display:flex;gap:.4rem;margin-bottom:.5rem}
+.add-goal-form .goal-form-actions{display:flex;gap:.4rem;justify-content:flex-end}
+.coach-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.8rem 1rem;margin-bottom:.75rem;animation:fadeIn var(--duration-normal) var(--ease-out)}
+.coach-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.coach-title{font-size:.78rem;font-weight:600;color:var(--color-celadon);font-family:system-ui,sans-serif}
+.coach-dismiss{background:none;border:none;color:var(--text-tertiary);font-size:1rem;cursor:pointer;padding:.1rem .3rem;min-height:auto;line-height:1}
+.coach-dismiss:hover{color:var(--text);background:none}
+.coach-advice-item{display:flex;align-items:flex-start;gap:.4rem;padding:.35rem 0;font-size:.78rem;color:var(--text);line-height:1.45;border-bottom:1px solid var(--border-sub)}
+.coach-advice-item:last-child{border-bottom:none}
+.coach-advice-item .advice-icon{flex-shrink:0;font-size:.85rem}
+.coach-advice-item.milestone{color:var(--color-celadon);font-weight:500}
+.coach-advice-item.warning{color:var(--color-caution)}
+.add-task-section{display:flex;gap:.5rem;margin-bottom:.75rem;flex-wrap:wrap}
+.add-task-section input{flex:1;min-width:120px;padding:.55rem .7rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.9rem;outline:none;transition:border-color .2s;font-family:inherit;background:var(--bg)}
+.add-task-section input:focus{border-color:var(--color-celadon)}
+.add-task-section select{padding:.4rem .3rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.75rem;font-family:system-ui,sans-serif;outline:none;background:var(--card);color:var(--text-secondary);cursor:pointer;max-width:72px}
+.add-task-section select:focus{border-color:var(--color-celadon)}
+.add-task-section button{padding:.55rem 1rem;border:none;border-radius:var(--radius-sm);background:var(--color-celadon);color:white;font-size:.85rem;cursor:pointer;transition:background .2s;white-space:nowrap;font-family:system-ui,sans-serif;font-weight:600}
+.add-task-section button:hover{background:var(--brand-dark)}
+.section-title{font-size:.78rem;color:var(--text-secondary);margin-bottom:.5rem;padding-left:.25rem;font-weight:600;font-family:system-ui,sans-serif;letter-spacing:.06em}
+ul{list-style:none;padding:0;margin-bottom:1rem}
+li{background:transparent;margin-bottom:4px;padding:.8rem .5rem;border-radius:0;border-bottom:1px solid var(--border-sub);display:flex;justify-content:space-between;align-items:center;transition:border-color var(--duration-fast)}
+li:hover{border-bottom-color:var(--color-celadon)}
+li.done .task-name{color:var(--text-tertiary)}
+li .task-info{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0}
+li .task-name{font-size:.9rem}
+li .task-streak{font-size:.65rem;color:var(--color-cinnabar);font-weight:600;white-space:nowrap;font-family:system-ui,sans-serif}
+li .task-actions{display:flex;gap:.4rem;align-items:center;flex-shrink:0}
+button{padding:.5rem .8rem;min-height:44px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);cursor:pointer;font-size:.8rem;transition:all var(--duration-fast);font-family:system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:.25rem}
+button:hover{border-color:var(--color-celadon);color:var(--text);background:var(--card-hover)}
+button:active{transform:scale(.96)}
+button.save-review,button#save-goal,button#add-task,button#welcome-start,button.btn-primary{background:var(--color-celadon);color:#FFF;border-color:var(--color-celadon);font-weight:600}
+button.save-review:hover,button#save-goal:hover,button#add-task:hover,button#welcome-start:hover,button.btn-primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#FFF}
+button:disabled{background:var(--text-muted);cursor:not-allowed;opacity:.5}
+button:disabled:hover{background:var(--text-muted);opacity:.5}
+button.delete-btn{background:transparent;color:#ccc;font-size:1rem;padding:.2rem .4rem;line-height:1;border:none}
+button.delete-btn:hover{color:var(--color-cinnabar);background:transparent}
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--text-secondary)}
+.empty-state .icon{font-size:2rem;margin-bottom:.5rem}
+.empty-state p{font-size:.85rem}
+.chronicler-card{display:flex;gap:.75rem;background:var(--card);border:1px solid var(--border);border-left:2px solid var(--color-celadon);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:1rem}
+.chronicler-name{font-family:'Noto Serif SC',serif;font-size:.9rem;color:var(--color-celadon);font-weight:600}
+.chronicler-content{font-size:.78rem;line-height:1.85;color:var(--text)}
+.chronicler-content p{margin-bottom:.35rem}
+.chronicler-content .chr-praise{color:var(--color-celadon)}
+.chronicler-content .chr-warn{color:var(--color-cinnabar)}
+.chronicler-content .chr-neutral{color:var(--text-secondary)}
+.chronicler-content .chr-gold{color:var(--color-celadon);font-weight:600}
+.tutor-card{display:flex;gap:.75rem;background:var(--card);border:1px solid var(--border);border-left:2px solid var(--color-slate);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:1rem;margin-bottom:1rem}
+.tutor-name{font-family:'Noto Serif SC',serif;font-size:.9rem;color:var(--color-slate);font-weight:600}
+.tutor-content{font-size:.78rem;line-height:1.85;color:var(--text)}
+.tutor-content p{margin-bottom:.35rem}
+.tutor-content .t-praise{color:var(--color-celadon)}
+.tutor-content .t-warn{color:var(--color-caution)}
+.tutor-content .t-gold{color:var(--color-celadon);font-weight:600}
+.tutor-content .t-insight{color:var(--color-slate)}
+.analysis-section{margin-bottom:1rem}
+.analysis-section .section-header{font-size:.78rem;color:var(--text-secondary);margin-bottom:.5rem;padding-left:.25rem;font-weight:600;font-family:system-ui,sans-serif;letter-spacing:.06em}
+.chart-tab{cursor:pointer;color:var(--text-tertiary);transition:color .15s;user-select:none}
+.chart-tab:hover{color:var(--text)}
+.chart-tab.active{color:var(--color-celadon);font-weight:600}
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem}
+.metric-card{background:var(--card);border-radius:var(--radius-sm);padding:.8rem .5rem;text-align:center;border:1px solid var(--border)}
+.metric-card .metric-value{font-size:1.25rem;font-weight:700;color:var(--color-celadon);line-height:1.2;font-family:'Noto Serif SC',serif}
+.metric-card .metric-value.accent{color:var(--color-cinnabar)}
+.metric-card .metric-value.blue{color:var(--color-slate)}
+.metric-card .metric-value.red{color:var(--color-cinnabar)}
+.metric-card .metric-label{font-size:.65rem;color:var(--text-secondary);margin-top:.1rem;font-family:system-ui,sans-serif}
+.metric-sub{font-size:.6rem;color:var(--text-tertiary);margin-top:.05rem;font-family:system-ui,sans-serif;line-height:1.3}
+.bar-chart-container{background:var(--card);border-radius:var(--radius-sm);padding:1rem .75rem .5rem;border:1px solid var(--border)}
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:120px;padding:0 2px;border-bottom:1px solid var(--border);margin-bottom:.35rem;background:repeating-linear-gradient(to top,var(--border-sub) 0,var(--border-sub) 1px,transparent 1px,transparent 25%)}
+.bar{flex:1;min-width:6px;background:linear-gradient(to top,var(--brand-dark),var(--color-celadon));border-radius:2px 2px 0 0;transition:height .5s ease;min-height:2px}
+.bar.zero{background:var(--border);min-height:2px}
+.bar-labels{display:flex;gap:3px;padding:0 2px}
+.bar-label{flex:1;min-width:6px;font-size:.55rem;text-align:center;color:var(--text-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:system-ui,sans-serif}
+.habit-row{display:flex;align-items:center;gap:.5rem;padding:.3rem 0}
+.habit-name{width:80px;font-size:.8rem;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-bar-outer{flex:1;background:var(--border);border-radius:3px;height:10px;overflow:hidden}
+.progress-bar-inner{height:100%;border-radius:3px;transition:width .6s ease}
+.progress-bar-inner.high{background:linear-gradient(90deg,var(--color-celadon),var(--brand-dark))}
+.progress-bar-inner.mid{background:linear-gradient(90deg,var(--text-secondary),var(--text))}
+.progress-bar-inner.low{background:linear-gradient(90deg,var(--color-caution),var(--color-cinnabar))}
+.habit-rate{width:36px;font-size:.75rem;font-weight:600;text-align:left;flex-shrink:0;font-family:system-ui,sans-serif}
+.heatmap-wrapper{background:var(--card);border-radius:var(--radius-sm);padding:.75rem;border:1px solid var(--border)}
+.heatmap-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.heatmap-header .heatmap-month-label{font-size:.85rem;font-weight:600;color:var(--text)}
+.heatmap-nav-btn{background:var(--bg);border:1px solid var(--border);border-radius:50%;width:26px;height:26px;font-size:.65rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-left:.25rem;font-family:inherit}
+.heatmap-nav-btn:hover{background:var(--green-light)}
+.heatmap-nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.heatmap-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px}
+.heatmap-weekday{font-size:.55rem;text-align:center;color:var(--text-tertiary);padding:2px;font-family:system-ui,sans-serif}
+.heatmap-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.heatmap-cell{aspect-ratio:1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.55rem;transition:transform .15s;min-width:36px;min-height:36px;font-family:system-ui,sans-serif}
+.heatmap-cell:hover{transform:scale(1.3);z-index:1}
+.heatmap-cell.offset{background:transparent}
+.heatmap-cell.level-0{background:var(--border);color:var(--text-tertiary)}
+.heatmap-cell.level-1{background:#c6e48b;color:#586069}
+.heatmap-cell.level-2{background:#7bc96f;color:#fff}
+.heatmap-cell.level-3{background:#239a3b;color:#fff}
+.heatmap-cell.level-4{background:#196127;color:#fff}
+.heatmap-cell.today-cell{outline:2px solid var(--color-cinnabar);outline-offset:-1px;z-index:1}
+.heatmap-legend{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:.35rem;font-size:.55rem;color:var(--text-tertiary);font-family:system-ui,sans-serif}
+.heatmap-legend .legend-cell{width:10px;height:10px;border-radius:2px}
+.heatmap-legend .legend-cell.l0{background:var(--border)}
+.heatmap-legend .legend-cell.l1{background:#c6e48b}
+.heatmap-legend .legend-cell.l2{background:#7bc96f}
+.heatmap-legend .legend-cell.l3{background:#239a3b}
+.heatmap-legend .legend-cell.l4{background:#196127}
+.insights-list{display:flex;flex-direction:column;gap:.5rem}
+.insight-card{padding:.7rem .85rem;border-radius:var(--radius-sm);border-left:2px solid var(--color-celadon);background:var(--card);font-size:.8rem}
+.insight-card.positive{border-left-color:var(--color-celadon)}
+.insight-card.negative{border-left-color:var(--color-cinnabar)}
+.insight-card.neutral{border-left-color:var(--color-slate)}
+.analysis-empty{text-align:center;padding:2rem 1rem;color:var(--text-secondary)}
+.analysis-empty .icon{font-size:2.5rem;margin-bottom:.5rem}
+footer{text-align:center;padding:1.5rem 1rem;font-size:.7rem;color:var(--text-tertiary);max-width:600px;margin:0 auto;font-family:system-ui,sans-serif}
+.data-section{max-width:600px;margin:0 auto 1rem;padding:0 1rem;text-align:center}
+.data-toggle{font-size:.7rem;color:var(--text-tertiary);cursor:pointer;user-select:none;padding:.25rem .5rem;border-radius:12px;display:inline-block;transition:all .15s;font-family:system-ui,sans-serif}
+.data-toggle:hover{color:var(--text);background:var(--border)}
+.data-panel{display:none;margin-top:.5rem;padding:.75rem;background:var(--card);border-radius:var(--radius-sm);border:1px solid var(--border);text-align:left}
+.data-panel.open{display:block}
+.data-panel .data-row{display:flex;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap}
+.data-panel button{font-size:.72rem;padding:.35rem .7rem;font-family:system-ui,sans-serif;white-space:nowrap}
+.data-panel button.btn-export{background:var(--color-slate);color:white;border-color:var(--color-slate)}
+.data-panel button.btn-export:hover{background:#2D4A6E}
+.data-panel button.btn-import{background:var(--color-celadon);color:white;border-color:var(--color-celadon)}
+.data-panel button.btn-import:hover{background:var(--brand-dark)}
+.data-panel button.btn-danger{background:transparent;color:var(--color-cinnabar);border:1px solid var(--color-cinnabar)}
+.data-panel button.btn-danger:hover{background:var(--red-light)}
+.data-panel .data-msg{font-size:.7rem;margin-top:.3rem;padding:.25rem .5rem;border-radius:2px}
+.data-panel .data-msg.success{background:var(--color-success-bg);color:var(--color-success)}
+.data-panel .data-msg.error{background:var(--red-light);color:var(--color-cinnabar)}
+#import-file-input{display:none}
+@keyframes sealStamp{0%{transform:scale(2.2) rotate(-8deg);opacity:0}60%{transform:scale(.92) rotate(1deg);opacity:1}80%{transform:scale(1.04) rotate(-.5deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+@keyframes unfurlDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes unfurlUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes counterTick{from{transform:translateY(-.3em);opacity:0}to{transform:translateY(0);opacity:1}}
+.seal-stamp{animation:sealStamp .5s var(--ease-spring) forwards}
+.entrance-header{animation:unfurlDown .5s var(--ease-out) both}
+.entrance-stats{animation:unfurlDown .5s var(--ease-out) .1s both}
+.stat-value.ticking{animation:counterTick .3s var(--ease-out)}
+:focus-visible{outline:2.5px solid var(--color-celadon);outline-offset:2px;border-radius:2px}
+@media(max-width:400px){.stats-dashboard{gap:4px;padding:.5rem}.stat-card{padding:.55rem .4rem}.stat-card .stat-value{font-size:1.25rem}.add-task-section{flex-direction:column}.add-task-section button{width:100%}.metrics-grid{grid-template-columns:repeat(2,1fr)}.bar-chart{height:100px}.habit-name{width:60px;font-size:.7rem}.tab-btn{font-size:.75rem;padding:.4rem}.date-nav-display{font-size:.8rem;min-width:100px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}body{transition:none}}
+.milestone-banner{max-width:600px;margin:0 auto .5rem;padding:0 1rem;animation:popIn .5s var(--ease-spring)}
+.milestone-banner span{display:block;text-align:center;padding:.7rem 1rem;background:linear-gradient(135deg,#FDF5ED,#FDF0ED);border:1px solid #E8C8A0;border-radius:var(--radius-sm);font-size:.82rem;color:#8B3A2B;line-height:1.7;font-family:'Noto Serif SC',serif;font-weight:600}
+[data-theme="dark"] .milestone-banner span{background:linear-gradient(135deg,#2D1F10,#3D1A17);border-color:#5A3A15;color:#D4A050}
+.return-banner{max-width:600px;margin:0 auto .5rem;padding:0 1rem;animation:unfurlDown .5s var(--ease-out)}
+.return-banner span{display:block;text-align:center;padding:.6rem 1rem;background:#FDF5ED;border:1px solid #F0D8B8;border-radius:var(--radius-sm);font-size:.78rem;color:#8B5A2B;line-height:1.6;font-family:'Noto Serif SC',serif}
+[data-theme="dark"] .return-banner span{background:#2D1F10;border-color:#5A3A15;color:#D4A050}
+.chamberlain-wrap{margin-bottom:.5rem}
+.chamberlain-card{display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:var(--radius-sm);background:#FDF8F3;border:1px solid #F0E0D0}
+[data-theme="dark"] .chamberlain-card{background:#1F1A16;border-color:#3D3028}
+.chamberlain-avatar{font-size:1.4rem;flex-shrink:0;width:32px;text-align:center}
+.chamberlain-body{flex:1;min-width:0}
+.chamberlain-name{font-family:system-ui,sans-serif;font-size:.62rem;color:#B8956A;font-weight:600;letter-spacing:.05em;display:block;margin-bottom:.15rem}
+.chamberlain-text{font-size:.78rem;color:var(--text);line-height:1.55;margin:0;font-family:'Noto Serif SC',serif}
+.chamberlain-text .chl-warm{color:#C67A2E}
+.npc-roster-card{display:flex;gap:.5rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .6rem;margin-bottom:.35rem;align-items:center}
+.npc-roster-avatar{font-size:1.2rem;width:32px;text-align:center;flex-shrink:0}
+.npc-roster-info{flex:1;min-width:0}
+.npc-roster-name{font-size:.7rem;font-weight:600;color:var(--text);font-family:system-ui,sans-serif}
+.npc-roster-title{font-size:.6rem;color:var(--text-tertiary);font-family:system-ui,sans-serif}
+.npc-roster-trust{display:flex;align-items:center;gap:.25rem;margin-top:.15rem}
+.npc-roster-bar{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.npc-roster-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.npc-roster-fill.high{background:var(--color-celadon)}
+.npc-roster-fill.mid{background:var(--color-caution)}
+.npc-roster-fill.low{background:var(--color-cinnabar)}
+.npc-roster-pct{font-size:.55rem;color:var(--text-tertiary);font-family:system-ui,sans-serif;min-width:32px;text-align:right}
+.archives-section{margin-bottom:1rem}
+.archive-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.15rem;margin-bottom:1rem;border-left:2px solid var(--color-celadon)}
+.archive-card-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem;padding-bottom:.5rem;border-bottom:1px solid var(--border-sub)}
+.archive-card-title{font-family:'Noto Serif SC',serif;font-size:1rem;font-weight:700;color:var(--color-celadon);letter-spacing:.08em}
+.archive-card-date{font-size:.65rem;color:var(--text-tertiary);font-family:system-ui,sans-serif}
+.archive-card-body{font-size:.78rem;line-height:1.9;color:var(--text)}
+.archive-card-body p{margin-bottom:.45rem;text-indent:2em}
+.archive-card-body .arch-stat{display:inline-block;padding:.15rem .5rem;border-radius:var(--radius-sm);font-size:.7rem;font-weight:600;font-family:system-ui,sans-serif;margin:0 .15rem}
+.arch-stat.good{background:var(--green-light);color:var(--color-celadon)}
+.arch-stat.warn{background:var(--red-light);color:var(--color-cinnabar)}
+.arch-stat.neutral{background:var(--bg);color:var(--text-secondary)}
+.arch-divider{text-align:center;color:var(--text-tertiary);font-size:.6rem;margin:.75rem 0;letter-spacing:.2em;font-family:system-ui,sans-serif}
+.timeline{display:flex;flex-direction:column;gap:0}
+.timeline-entry{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.6rem;overflow:hidden}
+.timeline-date{display:flex;align-items:baseline;gap:.35rem;padding:.55rem .85rem;background:var(--surface-alt);border-bottom:1px solid var(--border-sub);font-family:system-ui,sans-serif}
+.tl-day{font-size:1.15rem;font-weight:700;color:var(--text);line-height:1}
+.tl-sub{font-size:.62rem;color:var(--text-tertiary);letter-spacing:.04em}
+.timeline-body{font-size:.8rem;line-height:1.85;color:var(--text);padding:.6rem .85rem}
+.timeline-body p{margin-bottom:.25rem}
+.timeline-body p:last-child{margin-bottom:0}
+.timeline-body p{margin-bottom:.3rem}
+.timeline-empty{text-align:center;padding:2rem 1rem;color:var(--text-secondary)}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">跳到主内容</a>
+
+<!-- ═══ Welcome Onboarding — 三角色引荐 ═══ -->
+<div class="welcome-overlay" id="welcome-overlay" style="display:none;">
+  <div class="welcome-card" id="welcome-card">
+
+    <!-- Step 1: 玄 — 定调 -->
+    <div class="welcome-step" id="welcome-step-1">
+      <div class="welcome-avatar">📜</div>
+      <h2>新君即位</h2>
+      <div class="welcome-sub" id="welcome-character-speak">「又一位新君。臣是玄——三朝帝师。从今日起，臣会替你看数据、观趋势、说实话。有时候话不好听——但臣从不说假话。」</div>
+      <div class="welcome-character-name">——太傅 · 玄</div>
+      <button class="btn-primary welcome-next" data-next="2">继续</button>
+    </div>
+
+    <!-- Step 2: 简 — 介绍史官 -->
+    <div class="welcome-step" id="welcome-step-2" style="display:none;">
+      <div class="welcome-avatar">📖</div>
+      <h2>史笔初落</h2>
+      <div class="welcome-sub">「臣是简，翰林院修史官。臣不会说漂亮话。但陛下的每一日——每一点坚持、每一次归来——臣都会如实记录。史笔如铁，但臣愿为陛下执此笔。」</div>
+      <div class="welcome-character-name">——太史令 · 简</div>
+      <button class="btn-primary welcome-next" data-next="3">继续</button>
+    </div>
+
+    <!-- Step 3: 晴 — 温暖收尾 -->
+    <div class="welcome-step" id="welcome-step-3" style="display:none;">
+      <div class="welcome-avatar">🍵</div>
+      <h2>有人在殿中</h2>
+      <div class="welcome-sub">「晴是起居郎。茶会泡好、墨会研开、座椅会擦干净。陛下忙的时候晴在旁边，陛下不来的时候晴替陛下守着紫宸殿。晴没什么本事——就是会一直在这里。」</div>
+      <div class="welcome-character-name">——起居郎 · 晴</div>
+      <button class="btn-primary welcome-next" data-next="4">继续</button>
+    </div>
+
+    <!-- Step 4: 设置身份 -->
+    <div class="welcome-step" id="welcome-step-4" style="display:none;">
+      <h2>你是谁？</h2>
+      <div class="welcome-sub">女尊王朝的新君。你的名字会被记入起居注第一页。</div>
+      <input type="text" id="welcome-identity" placeholder="你的名字" maxlength="20" style="width:100%;padding:0.6rem 0.75rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;font-family:inherit;outline:none;background:var(--bg);margin-bottom:0.75rem;text-align:center;" />
+      <div class="welcome-sub" style="font-size:0.7rem;margin-bottom:0.5rem;">选几个想培养的习惯（可多选，以后可以加减）</div>
+      <div class="welcome-templates" id="welcome-templates">
+        <button class="welcome-template" data-habit="行测一套">行测一套</button>
+        <button class="welcome-template" data-habit="申论一篇">申论一篇</button>
+        <button class="welcome-template" data-habit="跑步五公里">跑步五公里</button>
+        <button class="welcome-template" data-habit="碳水＜150g">碳水＜150g</button>
+        <button class="welcome-template" data-habit="早睡">早睡</button>
+        <button class="welcome-template" data-habit="学习技能 1 小时">学习技能</button>
+      </div>
+      <div class="welcome-actions" style="margin-top:0.75rem;">
+        <button class="btn-ghost" id="welcome-skip">先不选，直接开始</button>
+        <button class="btn-primary" id="welcome-start">开始我的旅程</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ Header ═══ -->
+<header class="entrance-header">
+  <div id="header-avatar" style="margin-bottom:0.25rem;display:flex;align-items:center;justify-content:center;">
+    <span id="header-avatar-text" style="font-size:2rem;"></span>
+    <img id="header-avatar-img" style="display:none;width:56px;height:56px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border);" src="" alt="头像" />
+  </div>
+  <h1>女帝起居注</h1>
+  <div class="header-subtitle">习惯为旨 · 打卡为印 · 江山在握</div>
+  <div class="today-date" id="today-date"></div>
+  <div id="state-indicator" style="font-family:system-ui,sans-serif;font-size:0.65rem;color:var(--color-celadon);margin-top:0.2rem;letter-spacing:0.05em;"></div>
+  <div id="npc-eval-display" style="font-size:0.62rem;color:var(--text-tertiary);margin-top:0.15rem;font-style:italic;line-height:1.6;font-family:'Noto Serif SC',serif;"></div>
+  <div id="npc-eval-history" style="display:none;margin-top:0.4rem;padding-top:0.4rem;border-top:1px dotted var(--border-sub);font-size:0.55rem;color:var(--text-tertiary);line-height:1.7;font-family:'Noto Serif SC',serif;text-align:left;max-width:440px;margin-left:auto;margin-right:auto;"></div>
+</header>
+
+<!-- ═══ Dragon Vein Line ═══ -->
+<!-- 里程碑庆祝 -->
+<div class="milestone-banner" id="milestone-banner" style="display:none;">
+  <span id="milestone-banner-text"></span>
+</div>
+<!-- 归朝礼遇 Banner -->
+<div class="return-banner" id="return-banner" style="display:none;">
+  <span id="return-banner-text"></span>
+</div>
+<div class="dragon-vein-wrap entrance-stats" id="dragon-vein-wrap">
+  <div class="dragon-vein-line" id="dragon-vein-line"></div>
+</div>
+
+<!-- ═══ Stats Dashboard ═══ -->
+<div class="stats-dashboard entrance-stats">
+  <div class="stat-card">
+    <div class="stat-value streak" id="stat-streak">0</div>
+    <div class="stat-label">连续执政（日）</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-rate">0%</div>
+    <div class="stat-label">完成率</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value total" id="stat-total">0</div>
+    <div class="stat-label">累计打卡（次）</div>
+  </div>
+</div>
+
+<!-- ═══ 起居郎 · 女帝近侍 ═══ -->
+<div class="chamberlain-wrap entrance-stats" id="chamberlain-wrap" style="max-width:600px;margin:0 auto;padding:0 1rem;">
+  <div class="chamberlain-card" id="chamberlain-card">
+    <span class="chamberlain-avatar" id="chamberlain-avatar" aria-hidden="true"></span>
+    <div class="chamberlain-body">
+      <span class="chamberlain-name" id="chamberlain-name-display">起居郎 · 晴</span>
+      <p class="chamberlain-text" id="chamberlain-text"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Tab Navigation ═══ -->
+<nav class="tab-nav" id="tab-nav" role="tablist" aria-label="主要导航">
+  <button class="tab-btn active" data-tab="checkin" role="tab" aria-selected="true">紫宸殿</button>
+  <button class="tab-btn" data-tab="chronicle" role="tab" aria-selected="false">起居注</button>
+  <button class="tab-btn" data-tab="analysis" role="tab" aria-selected="false">帝师殿</button>
+  <button class="tab-btn" data-tab="archives" role="tab" aria-selected="false">国史馆</button>
+  <button class="npc-btn" id="npc-btn" title="朝中诸臣" aria-label="查看朝臣">📜</button>
+</nav>
+
+<!-- ═══ Main Content ═══ -->
+<main id="main-content" aria-label="主内容">
+
+  <!-- Date Navigation Bar -->
+  <div class="date-nav" id="date-nav" style="display:none;">
+    <button class="date-nav-btn" id="date-prev" title="前一天" aria-label="查看前一天">◀</button>
+    <span class="date-nav-display" id="date-nav-display" aria-live="polite"></span>
+    <button class="date-nav-btn" id="date-next" title="后一天" aria-label="查看后一天">▶</button>
+    <button class="date-nav-today" id="date-nav-today" aria-label="回到今天">回到今天</button>
+  </div>
+
+  <!-- Read-only Banner -->
+  <div class="readonly-banner" id="readonly-banner" style="display:none;">
+    正在查看历史记录（只读），点击「回到今天」可编辑
+  </div>
+
+  <!-- ═══ Check-in Content ═══ -->
+  <div id="checkin-content">
+
+    <!-- Add Task -->
+    <div class="add-task-section">
+      <label for="new-task" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">新习惯名称</label>
+      <input type="text" id="new-task" placeholder="添加新政务..." aria-label="新习惯名称" />
+      <select id="pillar-select" style="padding:0.4rem 0.3rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.78rem;font-family:system-ui,sans-serif;outline:none;background:var(--card);cursor:pointer;max-width:68px;color:var(--text-secondary);">
+        <option value="经世">经世</option>
+        <option value="演武">演武</option>
+        <option value="摄生">摄生</option>
+        <option value="工器">工器</option>
+      </select>
+      <select id="task-frequency" style="padding:0.4rem 0.3rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.78rem;font-family:system-ui,sans-serif;outline:none;background:var(--card);cursor:pointer;max-width:72px;color:var(--text-secondary);">
+        <option value="daily">每日</option>
+        <option value="weekly">每周</option>
+        <option value="monthly">每月</option>
+      </select>
+      <select id="task-goal-select" style="display:none;padding:0.4rem 0.3rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.78rem;font-family:system-ui,sans-serif;max-width:100px;outline:none;background:var(--card);color:var(--text-secondary);">
+        <option value="">关联目标</option>
+      </select>
+      <button id="add-task">+ 添加</button>
+    </div>
+
+    <!-- Goal System -->
+    <div class="goals-section">
+      <div class="goals-header">
+        <span class="goals-title">我的目标</span>
+        <span class="goals-toggle" id="goals-toggle">+ 订立</span>
+      </div>
+      <div class="add-goal-form" id="add-goal-form">
+        <input type="text" id="new-goal-name" placeholder="目标名称..." maxlength="40" />
+        <div class="goal-level-select" id="goal-level-select">
+          <button class="goal-level-opt short selected" data-level="short">短期</button>
+          <button class="goal-level-opt mid" data-level="mid">中期</button>
+          <button class="goal-level-opt long" data-level="long">长期</button>
+        </div>
+        <select id="goal-parent-select" style="width:100%;padding:0.5rem 0.6rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.85rem;font-family:inherit;outline:none;background:var(--card);color:var(--text);margin-bottom:0.5rem;">
+          <option value="">母目标（可选，用于构建层级）</option>
+        </select>
+        <div class="goal-form-actions">
+          <button id="cancel-goal" style="background:#999;">取消</button>
+          <button id="save-goal">保存目标</button>
+        </div>
+      </div>
+      <div id="goals-list"></div>
+      <div class="empty-state" id="goals-empty" style="display:none;">
+        <p style="font-size:0.8rem;">还没有目标，点击「+ 订立」设定你的方向</p>
+      </div>
+    </div>
+
+    <!-- AI Coach -->
+    <div class="coach-section" id="coach-section" style="display:none;">
+      <div class="coach-header">
+        <span class="coach-title">AI 教练</span>
+        <button class="coach-dismiss" id="coach-dismiss" title="关闭" aria-label="关闭AI教练">×</button>
+      </div>
+      <div class="coach-advice-list" id="coach-advice-list"></div>
+    </div>
+
+    <!-- Task List -->
+    <div class="section-title" id="task-list-title">今日政务</div>
+    <ul id="task-list"></ul>
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="icon"></div>
+      <p>还没有习惯任务<br>在上方添加你的第一个习惯吧</p>
+    </div>
+
+    <!-- 史官·起居注 -->
+    <div class="chronicler-section entrance-chronicler" id="chronicler-section">
+      <div class="chronicler-card">
+        <div class="chronicler-avatar" aria-hidden="true"></div>
+        <div class="chronicler-body">
+          <div class="chronicler-header">
+            <span class="chronicler-name" id="chronicler-display-name">太史令 · 简</span>
+            <span class="chronicler-date" id="review-date"></span>
+          </div>
+          <div class="chronicler-content" id="chronicler-content"></div>
+          <div class="chronicler-actions" id="chronicler-actions" style="display:none;">
+            <button id="btn-refresh-chronicle">重录今日</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end #checkin-content -->
+
+  <!-- ═══ Chronicle Content（起居注 · 简） ═══ -->
+  <div id="chronicle-content" style="display:none;">
+    <section class="analysis-section">
+      <div class="section-header">起居注 · 日录 <span id="chronicle-count" style="font-weight:400;font-size:0.7rem;color:var(--text-tertiary);"></span></div>
+      <p style="font-size:0.72rem;color:var(--text-tertiary);margin-bottom:0.75rem;font-family:system-ui,sans-serif;">太史令简按日记录。每一笔，皆是陛下的人生史书。</p>
+      <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;">
+        <input type="date" id="chronicle-search" style="flex:1;padding:0.45rem 0.6rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.82rem;font-family:system-ui,sans-serif;outline:none;background:var(--bg);color:var(--text);" />
+        <button id="chronicle-search-clear" style="padding:0.45rem 0.8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text-secondary);font-size:0.78rem;cursor:pointer;font-family:system-ui,sans-serif;white-space:nowrap;">清除</button>
+      </div>
+      <div class="timeline" id="chronicle-timeline"></div>
+    </section>
+  </div><!-- end #chronicle-content -->
+
+  <!-- ═══ Analysis Content ═══ -->
+  <div id="analysis-content" style="display:none;">
+
+    <!-- Imperial Tutor -->
+    <div class="tutor-card entrance-chronicler" id="tutor-card">
+      <div class="tutor-avatar" aria-hidden="true"></div>
+      <div class="tutor-body">
+        <div class="tutor-header">
+          <span class="tutor-name" id="tutor-display-name">太傅 · 玄</span>
+        </div>
+        <div class="tutor-content" id="tutor-content"></div>
+      </div>
+    </div>
+
+    <!-- Smart Insights (上移，玄言落地) -->
+    <section class="analysis-section">
+      <div class="section-header">洞察</div>
+      <div class="insights-list" id="insights-list"></div>
+    </section>
+
+    <!-- Key Metrics (精简为 4 格) -->
+    <section class="analysis-section">
+      <div class="section-header">关键指标</div>
+      <div class="metrics-grid" id="key-metrics"></div>
+    </section>
+
+    <!-- Weekly Trends + Habit Consistency (合并，Tab切换) -->
+    <section class="analysis-section">
+      <div class="section-header">
+        <span class="chart-tab active" data-chart="trends">周趋势</span>
+        <span style="color:var(--text-tertiary);margin:0 .3rem;">|</span>
+        <span class="chart-tab" data-chart="habits">习惯对比</span>
+      </div>
+      <div class="bar-chart-container" id="weekly-trends-container" role="img" aria-label="周趋势柱状图">
+        <div class="bar-chart" id="weekly-bars"></div>
+        <div class="bar-labels" id="weekly-labels"></div>
+      </div>
+      <div class="bar-chart-container" id="habit-consistency-container" style="display:none;">
+        <div id="habit-rows"></div>
+      </div>
+    </section>
+
+    <!-- Monthly Heatmap -->
+    <section class="analysis-section">
+      <div class="section-header">月度打卡热力图</div>
+      <div class="heatmap-wrapper" role="img" aria-label="月度打卡热力图">
+        <div class="heatmap-header">
+          <span class="heatmap-month-label" id="heatmap-month-label"></span>
+          <span>
+            <button class="heatmap-nav-btn" id="heatmap-prev" title="上个月">◀</button>
+            <button class="heatmap-nav-btn" id="heatmap-next" title="下个月">▶</button>
+          </span>
+        </div>
+        <div class="heatmap-weekdays">
+          <div class="heatmap-weekday">一</div><div class="heatmap-weekday">二</div>
+          <div class="heatmap-weekday">三</div><div class="heatmap-weekday">四</div>
+          <div class="heatmap-weekday">五</div><div class="heatmap-weekday">六</div>
+          <div class="heatmap-weekday">日</div>
+        </div>
+        <div class="heatmap-grid" id="heatmap-grid"></div>
+        <div class="heatmap-legend">
+          <span>少</span>
+          <span class="legend-cell l0"></span><span class="legend-cell l1"></span>
+          <span class="legend-cell l2"></span><span class="legend-cell l3"></span>
+          <span class="legend-cell l4"></span>
+          <span>多</span>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- end #analysis-content -->
+
+  <!-- ═══ Archives Content（国史馆） ═══ -->
+  <div id="archives-content" style="display:none;">
+
+    <section class="archives-section">
+      <div class="section-header">国史馆</div>
+      <p style="font-size:0.72rem;color:var(--text-tertiary);margin-bottom:1rem;font-family:system-ui,sans-serif;">史官自动编纂。本纪、月录、季录、帝纪——从起居注中提炼而成。</p>
+
+      <!-- 本纪 -->
+      <div class="archive-card" id="benji-archive" style="border-left-color:var(--color-cinnabar);">
+        <div class="archive-card-header">
+          <span class="archive-card-title" style="color:var(--color-cinnabar);">本纪</span>
+          <span class="archive-card-date" id="benji-label"></span>
+        </div>
+        <div class="archive-card-body chronicle-prose" id="benji-content"></div>
+      </div>
+
+      <!-- 月录 -->
+      <div class="archive-card" id="monthly-archive">
+        <div class="archive-card-header">
+          <span class="archive-card-title">月录</span>
+          <span class="archive-card-date" id="monthly-label"></span>
+        </div>
+        <div class="archive-card-body chronicle-prose" id="monthly-content"></div>
+      </div>
+
+      <!-- 季录 -->
+      <div class="archive-card" id="seasonal-archive">
+        <div class="archive-card-header">
+          <span class="archive-card-title">季录</span>
+          <span class="archive-card-date" id="seasonal-label"></span>
+        </div>
+        <div class="archive-card-body chronicle-prose" id="seasonal-content"></div>
+      </div>
+
+      <!-- 往年今日 -->
+      <div class="archive-card" id="onthisday-archive">
+        <div class="archive-card-header">
+          <span class="archive-card-title">往年今日</span>
+          <span class="archive-card-date" id="onthisday-label"></span>
+        </div>
+        <div class="archive-card-body chronicle-prose" id="onthisday-content"></div>
+      </div>
+
+      <!-- 帝纪 -->
+      <div class="archive-card" id="annual-archive">
+        <div class="archive-card-header">
+          <span class="archive-card-title">帝纪</span>
+          <span class="archive-card-date" id="annual-label"></span>
+        </div>
+        <div class="archive-card-body chronicle-prose" id="annual-content"></div>
+      </div>
+    </section>
+
+  </div><!-- end #archives-content -->
+
+</main>
+
+<!-- ═══ Settings Panel ═══ -->
+<div class="data-section">
+  <span class="data-toggle" id="data-toggle">内府 · 典籍</span>
+  <div class="data-panel" id="data-panel">
+
+    <!-- Character System (P1) — 称号自动 · 简介NPC评价 -->
+    <div style="margin-bottom:0.75rem;">
+      <label style="font-size:0.72rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:0.25rem;font-family:system-ui,sans-serif;">角色设定</label>
+
+      <!-- Name -->
+      <div style="margin-bottom:0.4rem;">
+        <input type="text" id="settings-name" placeholder="你的名字" style="width:100%;padding:0.4rem 0.5rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.8rem;font-family:inherit;outline:none;background:var(--bg);" maxlength="20" />
+      </div>
+
+      <!-- Auto title (read-only) -->
+      <div style="margin-bottom:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.4rem 0.5rem;display:flex;align-items:center;gap:0.5rem;">
+        <span style="font-size:0.65rem;color:var(--text-tertiary);font-family:system-ui,sans-serif;white-space:nowrap;">称号</span>
+        <span id="settings-auto-title" style="font-size:0.85rem;font-weight:600;color:var(--color-celadon);">女帝</span>
+        <span style="font-size:0.55rem;color:var(--text-tertiary);font-family:system-ui,sans-serif;margin-left:auto;">由国运自动决定</span>
+      </div>
+
+      <!-- Avatar upload -->
+      <div style="margin-bottom:0.4rem;display:flex;align-items:center;gap:0.6rem;">
+        <div id="avatar-preview" style="width:48px;height:48px;border-radius:50%;border:1.5px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;overflow:hidden;flex-shrink:0;" title="点击上传头像" onclick="document.getElementById('settings-avatar-file').click()">
+          <span id="avatar-preview-text"></span>
+          <img id="avatar-preview-img" style="display:none;width:100%;height:100%;object-fit:cover;" src="" alt="头像预览" />
+        </div>
+        <div style="flex:1;">
+          <button type="button" onclick="document.getElementById('settings-avatar-file').click()" style="width:100%;padding:0.4rem 0.6rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text-secondary);font-size:0.75rem;cursor:pointer;font-family:system-ui,sans-serif;">选择图片</button>
+          <div style="font-size:0.6rem;color:var(--text-tertiary);margin-top:0.15rem;font-family:system-ui,sans-serif;">JPG/PNG · 建议 200×200 · 自动压缩</div>
+        </div>
+        <input type="file" id="settings-avatar-file" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleAvatarUpload(this)" />
+      </div>
+
+
+      <div style="display:flex;gap:0.4rem;">
+        <button id="btn-save-character" style="font-size:0.75rem;padding:0.35rem 0.65rem;">保存名字</button>
+      </div>
+    </div>
+
+    <!-- Data operations -->
+    <div style="margin-bottom:0.5rem;">
+      <label style="font-size:0.72rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:0.25rem;font-family:system-ui,sans-serif;">数据操作</label>
+      <div class="data-row">
+        <button class="btn-export" id="btn-export">导出</button>
+        <button class="btn-import" id="btn-import">导入</button>
+        <button class="btn-danger" id="btn-clear-data">清除</button>
+      </div>
+      <input type="file" id="import-file-input" accept=".json" />
+    </div>
+
+    <!-- Theme toggle -->
+    <div style="margin-bottom:0.5rem;">
+      <label style="font-size:0.72rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:0.25rem;font-family:system-ui,sans-serif;">外观</label>
+      <button id="btn-toggle-theme" style="width:100%;padding:0.5rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--card);color:var(--text);font-size:0.85rem;cursor:pointer;font-family:system-ui,sans-serif;transition:all var(--transition-fast);">
+        深色模式
+      </button>
+    </div>
+
+    <!-- Product principles -->
+    <div style="background:var(--bg);border-radius:var(--radius-sm);padding:0.6rem 0.75rem;margin-bottom:0.5rem;">
+      <div style="font-size:0.65rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem;font-family:system-ui,sans-serif;">产品原则</div>
+      <div style="font-size:0.65rem;color:var(--text-tertiary);line-height:1.6;font-family:system-ui,sans-serif;">
+        完全离线 · 不社交 · 不联网 · 无广告 · 极简 · 数据属于你
+      </div>
+    </div>
+
+    <div class="data-info" id="data-info"></div>
+    <div class="data-msg" id="data-msg" style="display:none;" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- ═══ Footer ═══ -->
+<footer>
+  ◈ 钦此 ◈ &nbsp; 朕的数据在本地 · 永不联网 · 永无广告
+</footer>
+
+<script>
+(function(){'use strict';
+var SCHEMA_VERSION=3,STORAGE_KEY_TASKS='tasks',STORAGE_KEY_REVIEWS='daily_reviews',STORAGE_KEY_LAST_DATE='last_active_date',STORAGE_KEY_USER_PROFILE='user_profile',STORAGE_KEY_GOALS='goals',STORAGE_KEY_THEME='theme_preference',STORAGE_KEY_MILESTONES='milestones',STORAGE_KEY_STATES='growth_states',STORAGE_KEY_NPC_LOG='npc_eval_log',STORAGE_KEY_NPC_ROSTER='npc_roster';
+var WEEKDAY_NAMES=['周日','周一','周二','周三','周四','周五','周六'],PILLAR_ORDER=['经世','演武','摄生','工器'],PILLAR_NUM={'经世':'一','演武':'二','摄生':'三','工器':'四'},PILLAR_DESC={'经世':'考公·文治','演武':'锻炼·武德','摄生':'饮食·康宁','工器':'技能·工器'},GROWTH_STATES=['立志','坚持','懈怠','低谷','重启','突破','稳定'];
+var tasks=[],reviews={},goals=[],userProfile=null,currentViewDate,activeTab='checkin',analysisMonthOffset=0,lastActiveDate='',_selectedGoalLevel='short',_selectedTemplates=[],_coachDismissed=!1,_firstCheckinEver=!localStorage.getItem('has_ever_checked_in'),_firstRenderDone=!1,_stateHistory=[],_milestones=[],_npcLog=[],_npcRoster=null,_returnGap=0,_pendingAvatarData=null,_welcomeStep=1;
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function formatDate(d){var p=d.split('-');return parseInt(p[1])+'月'+parseInt(p[2])+'日'}
+function formatDateFull(d){var dt=new Date(d);return(dt.getMonth()+1)+'月'+dt.getDate()+'日 '+WEEKDAY_NAMES[dt.getDay()]}
+function daysAgo(d,n){var dt=new Date(d);dt.setDate(dt.getDate()-n);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function daysBetween(d1,d2){return Math.round((new Date(d1)-new Date(d2))/86400000)}
+function getSeasonName(m){if(m>=3&&m<=5)return'春';if(m>=6&&m<=8)return'夏';if(m>=9&&m<=11)return'秋';return'冬'}
+function getSeasonMark(m){if(m>=3&&m<=5)return'·春';if(m>=6&&m<=8)return'·夏';if(m>=9&&m<=11)return'·秋';return'·冬'}
+function escapeHtml(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+/* Data */
+function loadData(){try{var r=localStorage.getItem(STORAGE_KEY_TASKS);tasks=r?JSON.parse(r):[];tasks=tasks.map(function(t){if(!t.history){t.history={};if(t.done){var md=lastActiveDate||todayStr();t.history[md]=!0}}if(!t.id)t.id='task_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);if(!t.pillar)t.pillar='经世';if(!t.frequency)t.frequency='daily';if(t.goalId===undefined)t.goalId=null;return t});var rr=localStorage.getItem(STORAGE_KEY_REVIEWS);reviews=rr?JSON.parse(rr):{};lastActiveDate=localStorage.getItem(STORAGE_KEY_LAST_DATE)||''}catch(e){tasks=[];reviews={};lastActiveDate=''}if(tasks.length===0&&!localStorage.getItem(STORAGE_KEY_TASKS)){if(restoreFromBackup())console.log('[数据] 已从自动备份恢复')}}
+function loadGoals(){try{var r=localStorage.getItem(STORAGE_KEY_GOALS);goals=r?JSON.parse(r):[]}catch(e){goals=[]}}
+function loadUserProfile(){try{var r=localStorage.getItem(STORAGE_KEY_USER_PROFILE);userProfile=r?JSON.parse(r):null}catch(e){userProfile=null}if(!userProfile)userProfile={};if(!userProfile.title)userProfile.title='女帝';if(!userProfile.name)userProfile.name='';if(!userProfile.avatar)userProfile.avatar='';if(!userProfile.bio)userProfile.bio=''}
+function loadStateHistory(){try{var r=localStorage.getItem(STORAGE_KEY_STATES);_stateHistory=r?JSON.parse(r):[]}catch(e){_stateHistory=[]}}
+function loadMilestones(){try{var r=localStorage.getItem(STORAGE_KEY_MILESTONES);_milestones=r?JSON.parse(r):[]}catch(e){_milestones=[]}}
+function loadNPCLog(){try{var r=localStorage.getItem(STORAGE_KEY_NPC_LOG);_npcLog=r?JSON.parse(r):[]}catch(e){_npcLog=[]}}
+function safeSet(k,v){try{localStorage.setItem(k,v);return!0}catch(e){console.warn('[存储已满] '+k,e.message);return!1}}
+function saveUserProfile(){safeSet(STORAGE_KEY_USER_PROFILE,JSON.stringify(userProfile))}
+function saveGoals(){safeSet(STORAGE_KEY_GOALS,JSON.stringify(goals))}
+function saveTasks(){safeSet(STORAGE_KEY_TASKS,JSON.stringify(tasks))}
+function saveReviews(){safeSet(STORAGE_KEY_REVIEWS,JSON.stringify(reviews))}
+function saveLastActiveDate(d){lastActiveDate=d;safeSet(STORAGE_KEY_LAST_DATE,d)}
+function saveStateHistory(){safeSet(STORAGE_KEY_STATES,JSON.stringify(_stateHistory.slice(-50)))}
+function saveMilestones(){safeSet(STORAGE_KEY_MILESTONES,JSON.stringify(_milestones.slice(-100)))}
+function saveNPCLog(){safeSet(STORAGE_KEY_NPC_LOG,JSON.stringify(_npcLog.slice(-20)))}
+function loadNPCRoster(){try{var r=localStorage.getItem(STORAGE_KEY_NPC_ROSTER);_npcRoster=r?JSON.parse(r):null}catch(e){_npcRoster=null}if(!_npcRoster){_npcRoster={简:{trait:'史笔初执',traitIdx:0},玄:{trait:'冷眼旁观',traitIdx:0},晴:{trait:'默默守殿',traitIdx:0}};saveNPCRoster()}}
+function saveNPCRoster(){safeSet(STORAGE_KEY_NPC_ROSTER,JSON.stringify(_npcRoster))}
+function updateNPCTraits(){var ad=getAllTrackedDates(),td=ad.length,streak=calcGlobalStreak(todayStr());function setTrait(who,list){var i=td<7?0:(td<30?1:(td<66?2:(td<100?3:(td<365?4:5))));if(streak>=66)i=Math.min(list.length-1,i+1);_npcRoster[who].trait=list[i];_npcRoster[who].traitIdx=i}setTrait('简',['史笔初执','卷帙渐积','秉笔直书','史笔如铁','春秋之笔','千秋史臣']);setTrait('玄',['静观其变','初窥端倪','洞若观火','明察秋毫','料事如神','以你为傲']);setTrait('晴',['默默守殿','茶温人暖','心细如发','无微不至','殿中灯火','不离不弃']);saveNPCRoster()}
+function renderNPCRoster(){updateNPCTraits();var nc=[{id:'简',avatar:'📖',title:'太史令',trait:_npcRoster.简.trait,desc:'执笔记录陛下的每一天'},{id:'玄',avatar:'📜',title:'太傅',trait:_npcRoster.玄.trait,desc:'嘴硬心软，比谁都盼着你好'},{id:'晴',avatar:'🍵',title:'起居郎',trait:_npcRoster.晴.trait,desc:'研墨端茶，一直在殿中'}];var ad=getAllTrackedDates(),td=ad.length;var el=ge('npc-modal-body');if(!el)return;el.innerHTML=nc.map(function(c){return'<div class="npc-roster-card"><div class="npc-roster-avatar">'+c.avatar+'</div><div class="npc-roster-info"><div class="npc-roster-name">'+c.id+'<span style="font-weight:400;font-size:.6rem;color:var(--text-tertiary);margin-left:.3rem;">'+c.title+'</span></div><div style="font-size:.62rem;color:var(--color-celadon);font-weight:600;margin:.1rem 0;">'+c.trait+'</div><div style="font-size:.58rem;color:var(--text-tertiary);">'+c.desc+'</div></div></div>'}).join('')}
+var _saveTimer=null;
+function debouncedSave(fn){if(_saveTimer)clearTimeout(_saveTimer);_saveTimer=setTimeout(function(){fn();_saveTimer=null},300)}
+function saveTasksDebounced(){debouncedSave(saveTasks)}
+function flushPendingSaves(){if(_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;saveTasks();saveReviews();saveGoals();saveUserProfile();saveLastActiveDate(lastActiveDate||todayStr())}}
+function repairDataIntegrity(){var r=0;tasks.forEach(function(t){if(!t.history||typeof t.history!=='object'){t.history={};r++}if(!t.id){t.id='task_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);r++}if(!t.frequency){t.frequency='daily';r++}if(t.goalId===undefined){t.goalId=null;r++}if(t.done===undefined){t.done=!1;r++}if(!t.pillar){t.pillar='经世';r++}Object.keys(t.history).forEach(function(d){if(t.history[d]===null||t.history[d]===undefined)delete t.history[d]})});goals.forEach(function(g){if(!g.id){g.id='goal_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);r++}if(!g.level)g.level='short';if(!g.parentId&&g.parentId!==null)g.parentId=null});if(!reviews||typeof reviews!=='object'){reviews={};r++}if(r>0){saveTasks();saveGoals();saveReviews()}}
+function checkDailyRefresh(){var t=todayStr();if(!lastActiveDate){saveLastActiveDate(t);refreshAllTaskDoneStatus(t);autoBackup();return}if(lastActiveDate===t)return;if(lastActiveDate&&tasks.length>0){var yr=chronicleToday(lastActiveDate);if(yr){reviews[lastActiveDate]=yr;saveReviews()}}var gap=daysBetween(t,lastActiveDate);if(gap>1){_returnGap=gap}saveLastActiveDate(t);refreshAllTaskDoneStatus(t);_coachDismissed=!1;autoBackup()}
+function autoBackup(){try{var d=collectAllData();var k='auto_backup_'+todayStr().replace(/-/g,'');localStorage.setItem(k,JSON.stringify(d));var all=[];for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);if(kk&&kk.indexOf('auto_backup_')===0)all.push(kk)}all.sort();while(all.length>7){localStorage.removeItem(all.shift())}}catch(e){}}
+function restoreFromBackup(){try{var all=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('auto_backup_')===0)all.push(k)}if(all.length===0)return!1;all.sort().reverse();var r=localStorage.getItem(all[0]);if(!r)return!1;var d=JSON.parse(r);if(d.tasks&&Array.isArray(d.tasks)){tasks=d.tasks;reviews=d.reviews||{};goals=d.goals||[];if(d.userProfile)userProfile=d.userProfile;if(d.lastActiveDate)lastActiveDate=d.lastActiveDate;saveTasks();saveReviews();saveGoals();saveUserProfile();saveLastActiveDate(lastActiveDate||todayStr());return!0}}catch(e){}return!1}
+function refreshAllTaskDoneStatus(t){tasks.forEach(function(x){x.done=!!x.history[t]});saveTasks()}
+function getUserTitle(){return(userProfile&&userProfile.title)||'女帝'}
+function getUserName(){return(userProfile&&userProfile.name)||''}
+function getUserAvatar(){return(userProfile&&userProfile.avatar)||''}
+function getAppYears(){var ad=getAllTrackedDates();var d=ad.length;if(d>=730)return 10;if(d>=365)return 5;if(d>=180)return 3;if(d>=90)return 2;if(d>=30)return 1;return 0}
+function getCharacterAges(){var y=getAppYears();var d=getAllTrackedDates().length;return{years:y,days:d,晴:y>=10?'发间有银丝了，但端茶的手还是稳的。':(y>=5?'晴的手比以前更稳了——研墨的力道刚刚好。':''),简:y>=10?'简大人鬓边微白，执笔却不减当年。':(y>=5?'简的眼神比以前更锐了——史笔也更沉了。':''),玄:y>=10?'臣老了，但看了'+d+'日数据，从没错过。':(y>=5?'臣这把老骨头，陪着陛下走过了'+d+'日朝政。':'')}}
+var _LUNAR=[['2020-01-25','庚子'],['2021-02-12','辛丑'],['2022-02-01','壬寅'],['2023-01-22','癸卯'],['2024-02-10','甲辰'],['2025-01-29','乙巳'],['2026-02-17','丙午'],['2027-02-06','丁未'],['2028-01-26','戊申'],['2029-02-13','己酉'],['2030-02-03','庚戌'],['2031-01-23','辛亥'],['2032-02-11','壬子'],['2033-01-31','癸丑'],['2034-02-19','甲寅'],['2035-02-08','乙卯'],['2036-01-28','丙辰'],['2037-02-15','丁巳'],['2038-02-04','戊午'],['2039-01-24','己未'],['2040-02-12','庚申'],['2041-02-01','辛酉'],['2042-01-22','壬戌'],['2043-02-10','癸亥'],['2044-01-30','甲子'],['2045-02-17','乙丑'],['2046-02-06','丙寅'],['2047-01-26','丁卯'],['2048-02-14','戊辰'],['2049-02-02','己巳'],['2050-01-23','庚午']];function getReignYear(ds){var sb='';for(var i=_LUNAR.length-1;i>=0;i--){if(ds>=_LUNAR[i][0]){sb=_LUNAR[i][1];break}}if(!sb){var y=parseInt(ds.split('-')[0]),si=((y-4)%10+10)%10,bi=((y-4)%12+12)%12;sb='甲乙丙丁戊己庚辛壬癸'[si]+'子丑寅卯辰巳午未申酉戌亥'[bi]}return sb+'年'}
+/* Stats */
+function calcTodayRate(d){d=d||currentViewDate;if(tasks.length===0)return 0;var done=0;tasks.forEach(function(t){if(t.history[d])done++});return Math.round((done/tasks.length)*100)}
+function calcGlobalStreak(d){d=d||currentViewDate;if(tasks.length===0)return 0;var ad={};tasks.forEach(function(t){Object.keys(t.history).forEach(function(dd){if(t.history[dd])ad[dd]=!0})});var cd=d;if(!ad[cd])cd=daysAgo(cd,1);var s=0;while(ad[cd]){s++;cd=daysAgo(cd,1)}return s}
+function calcTotalCheckins(d){d=d||currentViewDate;var t=0;tasks.forEach(function(x){Object.keys(x.history).forEach(function(dd){if(dd<=d&&x.history[dd])t++})});return t}
+function calcTaskStreak(task,d){d=d||currentViewDate;var s=0,cd=d;if(!task.history[cd])cd=daysAgo(cd,1);while(task.history[cd]){s++;cd=daysAgo(cd,1)}return s}
+function getAllTrackedDates(){var ds={};tasks.forEach(function(t){Object.keys(t.history).forEach(function(d){if(t.history[d])ds[d]=!0})});Object.keys(reviews).forEach(function(d){if(reviews[d]&&reviews[d].trim())ds[d]=!0});return Object.keys(ds).sort()}
+function getWeekKey(d){var dt=new Date(d),day=dt.getDay()||7;dt.setDate(dt.getDate()-day+1);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function getWeekLabel(d){var dt=new Date(d),day=dt.getDay()||7;dt.setDate(dt.getDate()-day+1);return'W'+(dt.getMonth()+1)+'/'+dt.getDate()}
+function calcWeeklyTrends(){var ad=getAllTrackedDates();if(ad.length===0||tasks.length===0)return[];var ws={};ad.forEach(function(d){var k=getWeekKey(d);if(!ws[k])ws[k]={weekKey:k,weekLabel:getWeekLabel(d),completed:0,days:{}};ws[k].days[d]=!0});Object.keys(ws).forEach(function(k){Object.keys(ws[k].days).forEach(function(d){tasks.forEach(function(t){if(t.history[d])ws[k].completed++})})});var s=Object.keys(ws).sort().map(function(k){var w=ws[k],dc=Object.keys(w.days).length;return{weekLabel:w.weekLabel,completedCount:w.completed,totalPossible:dc*tasks.length,rate:dc>0?Math.round((w.completed/(dc*tasks.length))*100):0}});return s.slice(-8)}
+function calcHabitConsistency(){var ad=getAllTrackedDates();if(tasks.length===0)return[];var td=ad.length||1;return tasks.map(function(t){var c=0;ad.forEach(function(d){if(t.history[d])c++});return{name:t.name,checkedDays:c,totalDays:td,rate:Math.round((c/td)*100)}}).sort(function(a,b){return b.rate-a.rate})}
+function calcMonthHeatmap(y,m){var tt=tasks.length||1,fd=new Date(y,m-1,1),ld=new Date(y,m,0),t=todayStr(),sd=(fd.getDay()||7)-1,cs=[];for(var i=0;i<sd;i++)cs.push({date:'',day:'',type:'offset'});for(var d=1;d<=ld.getDate();d++){var ds=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),c=0;tasks.forEach(function(t){if(t.history[ds])c++});var rt=tt>0?c/tt:0,lv=0;if(rt>0&&rt<=.25)lv=1;else if(rt>.25&&rt<=.5)lv=2;else if(rt>.5&&rt<=.75)lv=3;else if(rt>.75)lv=4;cs.push({date:ds,day:d,type:'day',level:lv,completions:c,isToday:ds===t})}return{year:y,month:m,monthName:y+'年'+m+'月',cells:cs}}
+function calcDayOfWeekStats(){var ad=getAllTrackedDates();if(ad.length===0||tasks.length===0)return[];var dc=[0,0,0,0,0,0,0],dd=[0,0,0,0,0,0,0],dn=[0,0,0,0,0,0,0];ad.forEach(function(d){var idx=new Date(d).getDay();dn[idx]++;tasks.forEach(function(t){dc[idx]++;if(t.history[d])dd[idx]++})});return[0,1,2,3,4,5,6].map(function(i){return{dayIndex:i,dayName:WEEKDAY_NAMES[i],completed:dd[i],total:dc[i],rate:dc[i]>0?Math.round((dd[i]/dc[i])*100):0}})}
+function calcTrendDirection(){var ad=getAllTrackedDates();if(ad.length<7||tasks.length===0)return{direction:'insufficient',slope:0,recentRate:0,previousRate:0};var l14=ad.slice(-14);if(l14.length<7)return{direction:'insufficient',slope:0,recentRate:0,previousRate:0};function ar(ds){if(ds.length===0)return 0;var s=0;ds.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});s+=Math.round((dn/tasks.length)*100)});return Math.round(s/ds.length)}var mid=Math.floor(l14.length/2),pr=ar(l14.slice(0,mid)),rr=ar(l14.slice(mid)),sl=rr-pr,dir='stable';if(sl>=10)dir='improving';else if(sl<=-10)dir='declining';return{direction:dir,slope:sl,recentRate:rr,previousRate:pr}}
+function calcKeyMetrics(){var ad=getAllTrackedDates(),td=ad.length;if(td===0||tasks.length===0)return{totalDays:0,overallRate:0,bestStreak:0,avgDaily:0,bestDay:'',bestDayRate:0,currentMonthRate:0};var tp=td*tasks.length,tc=0;tasks.forEach(function(t){ad.forEach(function(d){if(t.history[d])tc++})});var or=Math.round((tc/tp)*100),bs=0,as={};tasks.forEach(function(t){Object.keys(t.history).forEach(function(d){if(t.history[d])as[d]=!0})});var sad=Object.keys(as).sort(),cr=0;for(var i=0;i<sad.length;i++){if(i===0)cr=1;else if(daysBetween(sad[i],sad[i-1])===1)cr++;else cr=1;if(cr>bs)bs=cr}var avg=td>0?Math.round((tc/td)*10)/10:0,bd='',bdr=0;ad.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});var rt=Math.round((dn/tasks.length)*100);if(rt>bdr){bdr=rt;bd=d}});var nw=new Date(),cm=ad.filter(function(d){var p=d.split('-');return parseInt(p[0])===nw.getFullYear()&&parseInt(p[1])===nw.getMonth()+1}),cmc=0;cm.forEach(function(d){tasks.forEach(function(t){if(t.history[d])cmc++})});var cmr=cm.length>0?Math.round((cmc/(cm.length*tasks.length))*100):0;return{totalDays:td,overallRate:or,bestStreak:bs,avgDaily:avg,bestDay:bd,bestDayRate:bdr,currentMonthRate:cmr}}
+function calcStabilityIndex(){var ad=getAllTrackedDates();if(ad.length<5||tasks.length===0)return{score:0,label:'数据不足',stddev:0,mean:0};var rs=[];ad.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});rs.push(Math.round((dn/tasks.length)*100))});var s=0;rs.forEach(function(r){s+=r});var m=s/rs.length,sq=0;rs.forEach(function(r){sq+=(r-m)*(r-m)});var sd=Math.round(Math.sqrt(sq/rs.length)),sc,lb;if(sd<=10){sc=100-sd;lb='非常稳定'}else if(sd<=20){sc=90-sd;lb='比较稳定'}else if(sd<=30){sc=80-sd;lb='有些波动'}else{sc=Math.max(30,70-sd/2);lb='波动较大'}return{score:Math.round(sc),label:lb,stddev:sd,mean:Math.round(m)}}
+function calcGrowthIndex(){var ad=getAllTrackedDates();if(ad.length<7||tasks.length===0)return{score:0,label:'数据不足'};var rc=ad.slice(-30);if(rc.length<3)return{score:0,label:'数据不足'};var rs=[];rc.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});rs.push(Math.round((dn/tasks.length)*100))});var n=rs.length,sX=0,sY=0,sXY=0,sX2=0;for(var i=0;i<n;i++){sX+=i;sY+=rs[i];sXY+=i*rs[i];sX2+=i*i}var sl=(n*sXY-sX*sY)/(n*sX2-sX*sX),ra=0,hn=Math.floor(n/2);for(var j=hn;j<n;j++)ra+=rs[j];ra=Math.round(ra/(n-hn));var bs=ra,tb=Math.round(sl*10),sc=Math.max(0,Math.min(100,bs+tb)),lb;if(sc>=80)lb='成长强劲';else if(sc>=60)lb='稳步前进';else if(sc>=40)lb='需要关注';else lb='亟需调整';return{score:sc,label:lb,slope:Math.round(sl*100)/100,recentAvg:ra}}
+/* Growth State */
+function calcGrowthState(){var ad=getAllTrackedDates();if(ad.length===0||tasks.length===0)return{state:'立志',label:'初登大宝',desc:'帝新即位，起居注初开。万事待兴。'};var t=todayStr(),streak=calcGlobalStreak(t),rate7=0,rate30=0;var d7=ad.slice(-7),done7=0,total7=d7.length*tasks.length;d7.forEach(function(d){tasks.forEach(function(t){if(t.history[d])done7++})});rate7=total7>0?Math.round((done7/total7)*100):0;var d30=ad.slice(-30),done30=0,total30=d30.length*tasks.length;d30.forEach(function(d){tasks.forEach(function(t){if(t.history[d])done30++})});rate30=total30>0?Math.round((done30/total30)*100):0;var p30=ad.slice(-60,-30),pD=0,pT=p30.length*tasks.length;p30.forEach(function(d){tasks.forEach(function(t){if(t.history[d])pD++})});var pR30=pT>0?Math.round((pD/pT)*100):0,la=ad[ad.length-1],dsl=daysBetween(t,la),td=ad.length,ps=_stateHistory.length>0?_stateHistory[_stateHistory.length-1].state:'立志';if(dsl>=5&&streak===0&&td>=14)return{state:'低谷',label:'国运将倾',desc:'帝已'+dsl+'日未临紫宸殿。朝纲废弛，臣心忧惧。',daysSince:dsl};if((ps==='低谷'||ps==='懈怠')&&streak>=2&&rate7>=40)return{state:'重启',label:'重整朝纲',desc:'帝重临紫宸殿。浪子回头，金不换也。',streak:streak};if(rate30>=60&&pR30>0&&(rate30-pR30)>=20&&td>=60)return{state:'突破',label:'国运昌隆',desc:'帝励精图治，近月较前月精进'+(rate30-pR30)+'%。',growth:rate30-pR30};var st=calcStabilityIndex();if(rate30>=80&&st.stddev<=10&&td>=66)return{state:'稳定',label:'江山稳固',desc:'帝已养成治国之节。',rate:rate30,stddev:st.stddev};if((rate30>0&&rate7<(rate30-25))&&td>=14)return{state:'懈怠',label:'朝政松弛',desc:'帝近日朝政稍懈。',rate7:rate7,rate30:rate30};if(streak>=7&&rate7>=50)return{state:'坚持',label:'勤政不辍',desc:'帝已连续临朝'+streak+'日。',streak:streak};if(streak>=3&&rate7>=40)return{state:'坚持',label:'步入正轨',desc:'帝临朝'+streak+'日不绝。',streak:streak};if(td<=14)return{state:'立志',label:'初登大宝',desc:'帝新即位'+td+'日。',days:td};return{state:'坚持',label:'勤政不辍',desc:'帝在坚持。',streak:streak}}
+function recordState(s){var t=todayStr(),l=_stateHistory.length>0?_stateHistory[_stateHistory.length-1]:null;if(!l||l.state!==s.state||daysBetween(t,l.date)>7){_stateHistory.push({state:s.state,label:s.label,date:t,streak:calcGlobalStreak(t)});saveStateHistory()}}
+function getAutoTitle(){var st=calcGrowthState(),streak=calcGlobalStreak(todayStr()),rate=calcTodayRate(),days=getAllTrackedDates().length;if(days>=730)return'千古一帝';if(streak>=365)return'不世之君';if(streak>=100&&rate>=80)return'百日明君';if(rate>=95&&days>=60)return'全勤圣君';var ts={立志:'新君',坚持:(streak>=30?'不倦之君':'勤政之君'),懈怠:'倦政之君',低谷:'隐朝之君',重启:'归朝之君',突破:'明君',稳定:'圣君'};return ts[st.state]||'女帝'}
+/* Milestone & Memory */
+function detectMilestones(){var t=todayStr(),ad=getAllTrackedDates(),added=!1,streak=calcGlobalStreak(t),exists=function(ty,dt){return _milestones.some(function(m){return m.type===ty&&m.date===dt})};if(!exists('first_checkin',t)&&tasks.length>0&&tasks.some(function(x){return x.history[t]})){_milestones.push({type:'first_checkin',date:t,title:'首次临朝',detail:'帝首次临紫宸殿理政。'});added=!0}var sms=[{d:7,name:'连朝七日'},{d:30,name:'月政不辍'},{d:66,name:'习性初成'},{d:100,name:'百日维新'},{d:200,name:'双百之治'},{d:365,name:'周年之政'}];sms.forEach(function(sm){if(streak===sm.d&&!exists('streak_'+sm.d,t)){_milestones.push({type:'streak_'+sm.d,date:t,title:sm.name,detail:'连续执政达'+sm.d+'日。'});added=!0}});if(!exists('all_done_first',t)&&tasks.length>=3&&tasks.every(function(x){return x.history[t]})){_milestones.push({type:'all_done_first',date:t,title:'首日全勤',detail:'帝首次四柱俱勤。'});added=!0}if(ad.length>=365&&!exists('year_anniversary_1',t)){var ly=t.replace(/^\d{4}/,String(parseInt(t.split('-')[0])-1));if(ad.some(function(d){return d===ly})){_milestones.push({type:'year_anniversary_1',date:t,title:'周岁之纪',detail:'去岁今日，起居注初开。'});added=!0}}goals.forEach(function(g){var p=calcGoalProgress(g.id);if(p.overallTotal>=10){if(p.overallRate>=80&&!exists('goal_80_'+g.id,t)){_milestones.push({type:'goal_80_'+g.id,date:t,title:'大业将成',detail:'目标「'+g.name+'」已至'+p.overallRate+'%。'});added=!0}else if(p.overallRate>=50&&!exists('goal_50_'+g.id,t)){_milestones.push({type:'goal_50_'+g.id,date:t,title:'功已过半',detail:'目标「'+g.name+'」已至'+p.overallRate+'%。'});added=!0}}});if(added)saveMilestones()}
+function getOnThisDay(){var t=todayStr(),md=t.slice(5);return _milestones.filter(function(m){return m.date.slice(5)===md&&m.date!==t}).slice(-3)}
+function getRecentMilestone(db){db=db||7;var rc=_milestones.filter(function(m){return daysBetween(todayStr(),m.date)<=db}).sort(function(a,b){return b.date.localeCompare(a.date)});return rc.length>0?rc[0]:null}
+function getCompanionMemory(){var ad=getAllTrackedDates();if(ad.length<30)return null;var t=todayStr(),mems=[],tma=daysAgo(t,90),nd=ad.reduce(function(p,c){return(Math.abs(daysBetween(c,tma))<Math.abs(daysBetween(p,tma)))?c:p},ad[0]);if(daysBetween(t,nd)>=60){var or=0;tasks.forEach(function(x){if(x.history[nd])or++});or=Math.round((or/tasks.length)*100);var rn=calcTodayRate();if(rn-or>=20)mems.push({type:'growth',text:nd.slice(0,4)+'年'+formatDate(nd)+'，陛下完成率仅'+or+'%。今日已至'+rn+'%。'});}var og=goals.filter(function(g){var c=new Date(g.createdAt),n=new Date(t);return(n-c)/86400000>=60&&calcGoalProgress(g.id).overallRate>0});if(og.length>0){var g=og[Math.floor(Math.random()*og.length)],p=calcGoalProgress(g.id);if(p.overallRate>=70)mems.push({type:'goal_progress',text:'曾记'+g.createdAt.slice(0,4)+'年，陛下立下目标「'+escapeHtml(g.name)+'」。今已完成'+p.overallRate+'%。'});else if(p.overallRate>=30)mems.push({type:'goal_progress',text:g.createdAt.slice(0,4)+'年陛下立下「'+escapeHtml(g.name)+'」之志。今已行至'+p.overallRate+'%。'})}if(ad.length>=60){var m=calcKeyMetrics();if(m.bestStreak>=14)mems.push({type:'best_record',text:'起居注记载，陛下曾连续临朝'+m.bestStreak+'日。那是臣见过陛下最耀眼的时刻。'})}return mems.length>0?mems[Math.floor(Math.random()*mems.length)]:null}
+function logNPCEval(tx){var t=todayStr();if(_npcLog.length>0&&_npcLog[0].date===t)_npcLog.shift();_npcLog.unshift({date:t,text:tx});if(_npcLog.length>20)_npcLog.pop();saveNPCLog()}
+/* NPC evaluations */
+function getNPCEvaluation(){var st=calcGrowthState(),streak=calcGlobalStreak(todayStr()),rate=calcTodayRate(),title=getAutoTitle(),all=[{type:'朝臣',pool:['「'+title+'近日勤勉，臣等不敢懈怠。」——尚书令','「今日早朝，'+title+'批奏章比往常利落了许多。」——中书侍郎','「臣观'+title+'气色，比前月好多了。治国先治身。」——太医院判','「朝中都说，'+title+'比先帝还要勤政。」——门下侍中','「'+title+'今日又全勤了。臣等惭愧。」——户部尚书','「臣昨晚路过紫宸殿，灯还亮着。」——御史中丞','「臣今日在奏章上看到'+title+'的朱批，字字有力。」——尚书右丞','「'+title+'最近批奏章的速度快了许多。」——中书舍人']},{type:'宫妃',pool:['「陛下近日都不来后宫——也好，前朝要紧。」——淑妃','「听说陛下今日又全勤了？臣妾备了参汤。」——德妃','「陛下瘦了。臣妾看在眼里，不敢多言。」——贤妃','「'+title+'眼里只有奏章。臣妾不怨。」——惠妃','「今日陛下批完了所有奏章。臣妾弹了一曲，陛下没听见。」——昭仪','「昨夜陛下案头的灯亮到丑时。臣妾让人温了粥。」——敬妃','「臣妾不懂朝政。但'+title+'的眉头比上月舒展多了。」——婉仪']},{type:'百姓',pool:['「听说新帝勤政，今年收成也好。」——京郊老农','「紫宸殿的灯亮得越来越早了。」——更夫','「街上传言，'+title+'已连续'+streak+'日临朝。」——市井小贩','「'+title+'是不是不睡觉？」——米铺老板娘','「今日城门口贴了新的告示。」——码头挑夫','「我家孩子问：娘，皇帝是做什么的？我说：就是每天最早起床的那个人。」——绣娘']},{type:'边将',pool:['「朝中稳定，边疆就稳。末将替边关将士谢'+title+'。」——镇北将军','「'+title+'勤政，军饷就发得快。实在。」——边军都尉','「末将在边关十年——近来饷银按时到。」——戍边校尉']},{type:'学士',pool:['「起居注日厚一日。后世修史者，当谢'+title+'。」——翰林学士','「'+title+'的字，比上月有力了。」——国子监祭酒','「我朝有此君，文治可期。」——大学士']},{type:'老宫人',pool:['「老身在宫里四十年了。'+title+'这样的主子，少见。」——慈宁宫掌事嬷嬷','「'+title+'小时候喜欢吃桂花糕。现在忙得连茶都忘了喝。」——老乳母']},{type:'商贾',pool:['「'+title+'勤政，市面就安稳。安稳了，生意就好做。」——绸缎庄掌柜','「小的走南闯北，到处都在说——新朝有新气象。」——行商']}];if(st.state==='低谷')all.push({type:'朝臣',pool:['「'+title+'多日未朝。臣等不敢问。」——尚书令','「紫宸殿的灯，好几日没亮了。」——更夫']});if(st.state==='懈怠')all.push({type:'宫妃',pool:['「陛下近日来得少了——紫宸殿也去得少了。」——德妃']});if(st.state==='重启')all.push({type:'百姓',pool:['「'+title+'回来了。街角的茶馆又开始聊朝政了。」——说书人']});var g=all[Math.floor(Math.random()*all.length)],t2=g.pool[Math.floor(Math.random()*g.pool.length)];return'——'+g.type+' '+t2}
+/* Goal progress */
+function calcGoalProgress(gid){var l=tasks.filter(function(t){return t.goalId===gid});if(l.length===0)return{rate:0,done:0,total:0,overallRate:0,overallDone:0,overallTotal:0};var t=todayStr(),td=0;l.forEach(function(x){if(x.history[t])td++});var ad=getAllTrackedDates(),od=0,ot=ad.length*l.length;l.forEach(function(x){ad.forEach(function(d){if(x.history[d])od++})});return{rate:Math.round((td/l.length)*100),done:td,total:l.length,overallRate:ot>0?Math.round((od/ot)*100):0,overallDone:od,overallTotal:ot}}
+/* Chamberlain */
+function chamberlainGreet(){var h=new Date().getHours(),title='陛下',st=calcGrowthState(),streak=calcGlobalStreak(todayStr()),p=[];if(h>=5&&h<7)p.push('天还暗着。晴把灯都点上了，茶沏了两遍——第一遍太浓，怕'+title+'嫌苦。早朝的时辰到了。');else if(h>=7&&h<9)p.push('晨光刚照进殿里。奏章按轻重缓急排好了——晴自己排的，不知道合不合'+title+'心意。');else if(h>=9&&h<12)p.push('墨刚好研开。晴今日磨得比平时久了一些——墨浓一点，'+title+'写字会更顺。');else if(h>=12&&h<14)p.push('午时了。晴去御膳房看过——今日的菜换了清淡的，上次'+title+'多夹了两筷的那道，晴特意记了。');else if(h>=14&&h<17)p.push('午后。晴没什么事——就是觉得在殿里候着比较安心。'+title+'有事唤晴便好。');else if(h>=17&&h<20)p.push('天色暗了。晴把烛火拨亮了些——其实还不够亮，但太亮了刺眼。晴调了很久。');else if(h>=20&&h<23)p.push('夜深了。晴不该多嘴——但'+title+'，明日还有早朝。晴的话就这么多。');else if(h>=23)p.push('子时了。'+title+'，该安寝了。晴会在殿外候到灯灭——不是规矩，是晴自己想的。');else p.push('寅时了。天还没亮，'+title+'就醒了。晴去烧水——炉子还没热透。');if(st.state==='立志'&&streak<=2)p.push('崭新的起居注。第一页还空着。<span class="chl-warm">晴偷偷在封面内侧写了个日期——就写了日期。别的什么也没写。</span>');else if(st.state==='坚持'&&streak>=30)p.push(streak+'日了。晴这方砚台，凹下去浅浅一层。晴不舍得换——这方砚台记得'+title+'每一笔的重量。');else if(st.state==='坚持'&&streak>=7)p.push(streak+'日。晴换了新茶。不是什么名贵品种——就是去年秋天存的，一直没舍得喝。不知道为什么，今天觉得该开了。');else if(st.state==='低谷')p.push('紫宸殿安静了些日子。晴还是每日来。擦桌子、换茶、研墨。<span class="chl-warm">其实茶没人喝，墨干了又磨，磨了又干。但晴觉得——万一'+title+'今天来了呢。</span>');else if(st.state==='重启')p.push('昨日晴把'+title+'的座椅擦了又擦。简大人路过，看了晴一眼——没说话。但晴不管。<span class="chl-warm">晴总觉得今天'+title+'会来。说不上为什么，就是觉得。</span>');else if(st.state==='突破')p.push(title+'最近不一样了。翻奏章的声音更脆了，步伐更快了。晴都注意到了——晴的眼睛、耳朵，总是不自觉地跟着'+title+'转。');else if(st.state==='稳定')p.push('如今每日的节奏真好。晴磨墨、'+title+'批奏章、简大人记起居注。晴有时候想——要是日子一直这样就好了。晴不敢想太远。');else{var cs=['晴今早在殿外看见一只白猫。它看了晴一眼，走了。晴觉得它大概是放心了——紫宸殿今日有人。','窗外银杏落了两片。晴捡起来夹好了。简大人问过一次晴在捡什么——晴说没什么。其实晴想的是，银杏叶干了以后很好看。和'+title+'批过的奏章放在一起，很搭。','茶泡好了。温度晴试过了——用舌尖碰了一下。不烫。晴每次都试，每次都一样。但晴还是每次都试。','晴没有什么要紧的话。就是想说：晴在这儿。晴也没有别的地方想去。'];p.push(cs[Math.floor(Math.random()*cs.length)])}var age=getCharacterAges();if(age.晴&&Math.random()<.15)p.push('<span style="font-size:0.65rem;color:var(--text-tertiary);">'+age.晴+'</span>');var ca=document.getElementById('chamberlain-avatar');if(ca)ca.textContent='🍵';return p.join(' ')}
+function renderChamberlain(){var ct=document.getElementById('chamberlain-text');if(ct)ct.innerHTML=chamberlainGreet();var y=getAppYears(),rk=y>=10?'内侍总管':(y>=5?'掌事起居郎':(y>=2?'起居郎':'见习起居郎')),nm=document.getElementById('chamberlain-name-display');if(nm)nm.textContent=rk+' · 晴';var w=document.getElementById('chamberlain-wrap');if(w)w.style.display=(activeTab==='checkin')?'block':'none'}
+/* Weekly review */
+function generateWeeklyReview(fd){fd=fd||todayStr();var ad=getAllTrackedDates();if(ad.length<7||tasks.length===0)return null;var tw=[];for(var i=6;i>=0;i--)tw.push(daysAgo(fd,i));var lw=[];for(var j=13;j>=7;j--)lw.push(daysAgo(fd,j));function ws(ds){var d=0,t=ds.length*tasks.length,ac=0,fl=0,ps={};PILLAR_ORDER.forEach(function(p){ps[p]={done:0,total:0}});ds.forEach(function(dd){var dd2=0;tasks.forEach(function(tk){var p=tk.pillar||'经世';ps[p].total++;if(tk.history[dd]){d++;dd2++;ps[p].done++}});if(dd2>0)ac++;if(dd2===tasks.length)fl++});var r=t>0?Math.round((d/t)*100):0;return{done:d,total:t,rate:r,activeDays:ac,fullDays:fl,pillarStats:ps}}var tws=ws(tw),lws=ws(lw),diff=tws.rate-lws.rate,pts=[];pts.push('<p><strong>七日朝政录</strong></p>');pts.push('<p>本周临朝 <span class="chr-gold">'+tws.activeDays+'</span> 日，理政 <span class="chr-gold">'+tws.done+'</span> 件，完成率 <span class="chr-gold">'+tws.rate+'%</span>。');if(lws.total>0){if(diff>=10)pts.push('较上周<span class="chr-gold">进 '+diff+'%</span>。');else if(diff<=-10)pts.push('较上周<span class="chr-warn">退 '+Math.abs(diff)+'%</span>。');else pts.push('与上周持平。')}pts.push('</p>');PILLAR_ORDER.forEach(function(p){var tr=tws.pillarStats[p].total>0?Math.round((tws.pillarStats[p].done/tws.pillarStats[p].total)*100):0,lr=lws.pillarStats[p].total>0?Math.round((lws.pillarStats[p].done/lws.pillarStats[p].total)*100):0,pd=tr-lr,mk=pd>=10?' ↑':(pd<=-10?' ↓':' →');pts.push('<p>'+PILLAR_NUM[p]+'、'+p+'：'+tr+'%'+mk+'</p>')});if(tws.fullDays>=3)pts.push('<p class="chr-praise">四柱俱勤 <span class="chr-gold">'+tws.fullDays+'</span> 日。</p>');else if(tws.fullDays===0)pts.push('<p class="chr-warn">无一日四柱俱勤。</p>');var cls=['七日一录，可知进退。臣简按。','右为七日朝政录。起居注存档。'];pts.push('<p class="chr-neutral" style="font-size:0.7rem;margin-top:0.5rem;">'+cls[Math.floor(Math.random()*cls.length)]+'</p>');return pts.join('')}
+function checkWeeklyReview(){var t=todayStr(),ad=getAllTrackedDates();if(ad.length<7)return;var rk='wr_'+t;if(reviews[rk])return;var streak=calcGlobalStreak(t);if(streak>0&&streak%7===0){var wr=generateWeeklyReview(t);if(wr){reviews[rk]=wr;saveReviews()}}}
+/* Chronicler */
+function chronicleToday(fd){fd=fd||todayStr();var title='陛下',dateDone=0,dateTotal=tasks.length;tasks.forEach(function(t){if(t.history[fd])dateDone++});var rate=dateTotal>0?Math.round((dateDone/dateTotal)*100):0,streak=calcGlobalStreak(fd),yd=daysAgo(fd,1),ydDone=0;tasks.forEach(function(t){if(t.history[yd])ydDone++});var diff=rate-(dateTotal>0?Math.round((ydDone/dateTotal)*100):0),pts=[];if(dateTotal===0){pts.push('<p>是日无起居条目。臣无可录。</p>');return pts.join('')}var st=calcGrowthState(),pd={};PILLAR_ORDER.forEach(function(p){pd[p]={done:0,total:0}});tasks.forEach(function(t){var p=t.pillar||'经世';pd[p].total++;if(t.history[fd])pd[p].done++});if(st.state==='低谷')pts.push('<p class="chr-warn">按：'+title+'已'+st.daysSince+'日未临朝。起居注中断。</p>');else if(st.state==='重启')pts.push('<p class="chr-neutral">按：'+title+'今日复临紫宸殿。起居注续。</p>');if(dateDone===dateTotal&&dateTotal>=3)pts.push('<p>是日，'+title+'四柱俱勤。凡'+dateTotal+'件，皆毕。</p>');else if(dateDone===0)pts.push('<p>是日，'+title+'未至紫宸殿。起居注空白。</p>');else{var dp=[],mp=[];PILLAR_ORDER.forEach(function(p){var d=pd[p];if(d.total>0){if(d.done===d.total)dp.push(p);else mp.push(p)}});pts.push('<p>是日毕'+dateDone+'事，阙'+(dateTotal-dateDone)+'事（'+rate+'%）。</p>');if(dp.length>0)pts.push('<p>'+dp.join('、')+'俱勤。</p>');if(mp.length>0)pts.push('<p class="chr-warn">'+mp.join('、')+'未毕。</p>')}if(streak>=30)pts.push('<p>连续临朝 <span class="chr-gold">'+streak+'</span> 日。</p>');else if(streak>=7)pts.push('<p>连续临朝 '+streak+' 日。</p>');else if(streak>0)pts.push('<p>临朝 '+streak+' 日。</p>');var otd=getOnThisDay();if(otd.length>0){var ot=otd[0];pts.push('<p class="chr-neutral" style="font-size:0.7rem;">按：'+ot.date.slice(0,4)+'年今日，'+ot.title+'。</p>')}var rms=getRecentMilestone(14);if(rms&&rms.date!==fd){var dam=daysBetween(fd,rms.date);if(dam<=7)pts.push('<p class="chr-neutral" style="font-size:0.7rem;">按：'+(dam===0?'本日':'')+dam+'日前，'+rms.title+'。</p>')}var ml=tasks.filter(function(t){return!t.history[fd]}),cm=[];ml.forEach(function(t){var f=0;for(var i=0;i<7;i++){var d=daysAgo(fd,i);if(t.history[d])break;if(getAllTrackedDates().indexOf(d)!==-1)f++}if(f>=3)cm.push({name:t.name,days:f})});if(cm.length>0){var ms=cm.map(function(m){return'「'+escapeHtml(m.name)+'」'+m.days+'日未行'}).join('；');pts.push('<p class="chr-warn">按：'+ms+'。臣不能为'+title+'讳。</p>')}if(diff>=15)pts.push('<p>较昨日<span class="chr-gold">进 '+diff+'%</span>。</p>');else if(diff<=-15)pts.push('<p>较昨日<span class="chr-warn">退 '+Math.abs(diff)+'%</span>。</p>');else if(diff>0)pts.push('<p>较昨日进 '+diff+'%。</p>');else if(diff<0)pts.push('<p>较昨日退 '+Math.abs(diff)+'%。</p>');else if(dateDone>0)pts.push('<p>与昨日同。</p>');if(goals.length>0){var gls=[];goals.forEach(function(g){var l=tasks.filter(function(t){return t.goalId===g.id});if(l.length===0)return;var p=calcGoalProgress(g.id);if(p.overallRate>=80)gls.push('「'+escapeHtml(g.name)+'」'+p.overallRate+'% <span class="chr-gold">(大业将成)</span>');else if(p.overallRate<30)gls.push('「'+escapeHtml(g.name)+'」'+p.overallRate+'% <span class="chr-warn">(需加力)</span>');else gls.push('「'+escapeHtml(g.name)+'」'+p.overallRate+'%')});if(gls.length>0)pts.push('<p>江山版图：'+gls.join(' &nbsp;·&nbsp; ')+'</p>')}if(Math.random()<.15){var mem=getCompanionMemory();if(mem)pts.push('<p class="chr-neutral" style="font-size:0.7rem;font-style:italic;">臣忆及：'+mem.text+'</p>')}var yrs2=getAppYears(),ageTag=yrs2>=10?'太史令':(yrs2>=5?'翰林院修史官':(yrs2>=2?'翰林院修撰':'翰林院编修')),sc={立志:'臣简按：万事始于今日。臣修史多年——此卷最珍重。',坚持:'臣简按：日日如此，即是大治。臣每日来录，不觉枯燥。',懈怠:'臣简按：史笔不隐。阙者自阙——但臣相信，明日此页会填满。',低谷:'臣简按：空白亦是史。臣在此，日日如此。茶凉了，臣就去换一杯。',重启:'臣简按：史笔续。——臣等这一笔，等了很久了。',突破:'臣简按：此月可铭。臣已备好新卷——这一卷，会格外厚。',稳定:'臣简按：习惯成自然。臣不多言——但臣会一直记下去。'},ex='';if(Math.random()<.1){var cl=['……臣写完了。今日的起居注，臣自己读了三遍。','（此页边缘有茶渍。臣太专注了，没注意茶凉了。）','……晴的茶泡得不错。臣不会当面说。','臣翻了一下旧卷。去年的今日，'+title+'也在。臣记得。'];(ex=' '+cl[Math.floor(Math.random()*cl.length)])}var closing=(sc[st.state]||'臣简按：史笔如铁——但臣愿为'+title+'执此笔。')+ex;closing+=' ——'+ageTag+'·简，'+formatDate(fd)+' 录';pts.push('<p class="chr-neutral" style="margin-top:0.5rem;font-size:0.75rem;">'+closing+'</p>');return pts.join('')}
+/* Tutor */
+function tutorAdvise(){var parts=[],ad=getAllTrackedDates();if(ad.length<3||tasks.length===0){parts.push('<p>臣玄启奏：数据不足。棋盘上还没几颗子，臣纵有通天之智，也无从说起。</p>');parts.push('<p class="t-insight">七日后再来。臣希望起居注上不是空白——'+getUserTitle()+'小时候练字都没留过空白页。</p>');return parts.join('')}var title='陛下',age=getCharacterAges(),stNow=calcGrowthState(),gentle=(stNow.state==='低谷'||stNow.state==='懈怠'),metrics=calcKeyMetrics(),stability=calcStabilityIndex(),growth=calcGrowthIndex(),habits=calcHabitConsistency(),dowStats=calcDayOfWeekStats();if(age.years>=10)parts.push('<p style="font-size:0.65rem;color:var(--text-tertiary);">臣玄启奏——起居注已积 <strong>'+age.days+'</strong> 日。老臣看了每一页。陛下是臣此生所见，最不同的一位。</p>');else if(age.years>=5)parts.push('<p style="font-size:0.65rem;color:var(--text-tertiary);">臣玄启奏——<strong>'+age.days+'</strong> 日了。从一个坐不住的稚童，到今日的陛下。臣都记得。</p>');else if(age.years>=3)parts.push('<p style="font-size:0.65rem;color:var(--text-tertiary);">臣玄启奏——起居注已积 <strong>'+age.days+'</strong> 日。臣偶尔翻翻旧卷，墨迹犹新。</p>');else if(age.years>=1)parts.push('<p style="font-size:0.65rem;color:var(--text-tertiary);">臣玄启奏——<strong>'+age.days+'</strong> 日了。还算开了个好头。</p>');if(growth.score>=80)parts.push('<p>臣玄启奏：成长指数 <span class="t-gold">'+growth.score+' 分</span>。总算有点样子了。臣教了这么多年，总算没白费。</p>');else if(growth.score>=60)parts.push('<p>成长指数 '+growth.score+' 分。<span class="t-praise">还行。</span>不算丢人。但以'+title+'之资，该在八十以上才对。哪里分了心？</p>');else if(growth.score>=30)parts.push('<p>成长指数 '+growth.score+' 分。<span class="t-warn">臣说话不好听——但这分数，臣不满意。</span>老子曰「合抱之木，生于毫末」——'+title+'的毫末在哪里？找到它。</p>');else{if(gentle)parts.push('<p>成长指数 '+growth.score+' 分。<span class="t-warn">臣直言——这不是你平时的样子。</span>臣知道你能做得更好。每日所择，即每日所得。慢慢来。</p>');else parts.push('<p>成长指数 '+growth.score+' 分。<span class="t-warn">臣直言——这不是你。</span>臣看过你小时候的功课，知道你真正的样子。每日所择，即每日所得。臣在等那个真正的你回来。</p>')}if(stability.stddev>0){if(stability.stddev<=10)parts.push('<p class="t-praise">稳定性：标准差 '+stability.stddev+'。这个数据，臣挑不出毛病。难得。</p>');else if(stability.stddev>25){if(gentle)parts.push('<p class="t-warn">稳定性：标准差 '+stability.stddev+'。大起大落是正常的——臣教过的学生，没一个从始至终平稳。</p>');else parts.push('<p class="t-warn">稳定性：标准差 '+stability.stddev+'。大起大落——臣记得你八岁那年也是这样，今日习字三页，明日一个字不写。三十年过去了，这点倒是一点没变。</p>')}}if(habits.length>=2){var best=habits[0],worst=habits[habits.length-1];if(best.rate>=70)parts.push('<p><span class="t-gold">'+escapeHtml(best.name)+'</span>，成率 '+best.rate+'%。这把刀磨得不错。但一把好刀不能砍所有东西。');if(worst.rate<best.rate*0.6&&worst.rate<60){if(gentle)parts.push('<p><span class="t-warn">'+escapeHtml(worst.name)+'</span>，成率 '+worst.rate+'%。<span class="t-warn">这个数字不太好看。</span>不是它难——是还没排上优先级。臣理解。</p>');else parts.push('<p><span class="t-warn">'+escapeHtml(worst.name)+'</span>，成率仅 '+worst.rate+'%。<span class="t-warn">臣替你脸红。</span>不是这事难——是你没把它当回事。给臣一个解释。</p>')}}if(dowStats.length>0){var bd=dowStats.reduce(function(a,b){return a.rate>b.rate?a:b}),wd=dowStats.reduce(function(a,b){return a.rate<b.rate?a:b});if(bd.rate>=70&&bd.total>=3)parts.push('<p>'+bd.dayName+'成率 '+bd.rate+'%，最佳。这日子的节奏，'+title+'抓对了。</p>');if(wd.rate<bd.rate*0.6&&wd.total>=3)parts.push('<p>'+wd.dayName+'成率 '+wd.rate+'%。臣不想问「这天怎么了」——臣问的是：那天之前一晚，'+title+'在做什么？</p>')}if(metrics.totalDays>=100)parts.push('<p>临朝 <span class="t-gold">'+metrics.totalDays+'</span> 日。百日的起居注，够写一卷了。臣可以开始认真批了——之前嘛，姑且算热身。</p>');else if(metrics.totalDays>=30)parts.push('<p>临朝 '+metrics.totalDays+' 日。三十日成习，六十日定性，九十日入骨。'+title+'现在还在第一关。不过，第一关是最难的——臣承认。</p>');if(Math.random()<.15){var mem2=getCompanionMemory();if(mem2)parts.push('<p style="font-size:0.7rem;font-style:italic;color:var(--text-secondary);">臣忆及：'+mem2.text+'</p>')}var st2=calcGrowthState();if(st2.state==='突破')parts.push('<p class="t-insight" style="margin-top:0.5rem;font-size:0.75rem;">臣玄谨按：斜率陡升。臣昨晚翻出了'+title+'小时候的字帖。从那时候到现在——臣没有白教。这句不是批评，臣说真的。</p>');else if(st2.state==='懈怠')parts.push('<p class="t-insight" style="margin-top:0.5rem;font-size:0.75rem;">臣玄谨按：趋势下行。但臣教了'+title+'这么多年——你摔过的跟头，哪一个没爬起来？摔了就摔了，爬起来就是。臣又不会走。</p>');else if(st2.state==='低谷')parts.push('<p class="t-insight" style="margin-top:0.5rem;font-size:0.75rem;">臣玄谨按：数据中断。臣老了，等得起。臣不是对所有人都有这个耐心——但对你，臣有。</p>');else if(st2.state==='重启')parts.push('<p class="t-insight" style="margin-top:0.5rem;font-size:0.75rem;">臣玄谨按：回来了。臣就不说「怎么才回来」了。但臣把这几日空白的起居注都留着——每页都写了「待续」。臣知道你会回来。</p>');else if(st2.state==='稳定')parts.push('<p class="t-insight" style="margin-top:0.5rem;font-size:0.75rem;">臣玄谨按：数据太好了。臣确认了三遍。臣教了一辈子——这样的学生，只得一个。好了，这句不许拿去到处说。</p>');else parts.push('<p class="t-insight" style="margin-top:0.5rem;font-size:0.75rem;">臣玄谨按：日落之前，数据不改。臣明日再来——你小时候，臣也是这样每天来检查功课的。习惯罢了。</p>');return parts.join('')}
+/* AI Coach & Insights */
+function generateCoachAdvice(){var a=[],t=todayStr(),ad=getAllTrackedDates();if(tasks.length===0||ad.length<3)return a;tasks.forEach(function(tk){var s=calcTaskStreak(tk,t),rf=0;for(var i=0;i<7;i++){var cd=daysAgo(t,i);if(ad.indexOf(cd)!==-1&&!tk.history[cd])rf++;else if(tk.history[cd])break}if(rf>=3&&s===0)a.push({type:'suggestion',icon:'💡',text:'「'+escapeHtml(tk.name)+'」已连续 '+rf+' 天未完成。试试把目标拆小。',taskName:tk.name});if(s>=7&&tk.frequency==='daily')a.push({type:'milestone',icon:'🔥',text:'「'+escapeHtml(tk.name)+'」已连续 '+s+' 天！这个习惯已牢固。',taskName:tk.name})});if(ad.length>=5){var rr=[];for(var j=0;j<Math.min(7,ad.length);j++){var dd=ad[ad.length-1-j],done=0;tasks.forEach(function(tk){if(tk.history[dd])done++});rr.push(Math.round((done/tasks.length)*100))}var ar=Math.round(rr.reduce(function(a,b){return a+b},0)/rr.length);if(ar<40&&tasks.length>=3)a.push({type:'warning',icon:'🎯',text:'最近一周完成率仅 '+ar+'%。建议暂时聚焦 1-2 个最重要的习惯。'})}var ds=calcDayOfWeekStats(),tdw=new Date(t).getDay(),ts2=ds.find(function(d){return d.dayIndex===tdw});if(ts2&&ts2.total>=3&&ts2.rate<40)a.push({type:'insight',icon:'📅',text:'你在'+WEEKDAY_NAMES[tdw]+'的完成率通常较低（'+ts2.rate+'%）。今天降低预期。'});var gs=calcGlobalStreak(t);[7,14,21,30,50,66,100].forEach(function(m){if(gs===m)a.unshift({type:'milestone',icon:'🎉',text:'🏆 连续 '+m+' 天打卡！这是一个重要里程碑。'})});goals.forEach(function(g){var l=tasks.filter(function(tk){return tk.goalId===g.id});if(l.length===0)return;var p=calcGoalProgress(g.id);if(p.overallRate<30&&p.overallTotal>5)a.push({type:'warning',icon:'🎯',text:'目标「'+escapeHtml(g.name)+'」进展较慢（'+p.overallRate+'%）。检查关联的习惯是否太有挑战性？'})});var o={milestone:0,warning:1,suggestion:2,insight:3};a.sort(function(a,b){return(o[a.type]||4)-(o[b.type]||4)});return a.slice(0,3)}
+function generateInsights(){var ins=[],ds=calcDayOfWeekStats(),hs=calcHabitConsistency(),tr=calcTrendDirection(),m=calcKeyMetrics();if(tasks.length===0){ins.push({type:'neutral',icon:'◇',text:'添加习惯并打卡后，我会为你分析行为模式。'});return ins}var ad=getAllTrackedDates();if(ad.length<3){ins.push({type:'neutral',icon:'⏳',text:'需要至少3天的打卡数据才能生成洞察，继续加油！'});return ins}if(ds.length>0){var bd=ds.reduce(function(a,b){return a.rate>b.rate?a:b});if(bd.rate>0)ins.push({type:'positive',icon:'🌟',text:'你在「'+bd.dayName+'」表现最佳，完成率达到 '+bd.rate+'%。'});var wd=ds.reduce(function(a,b){return a.rate<b.rate?a:b});if(wd.rate<bd.rate*.7&&wd.total>0)ins.push({type:'negative',icon:'💡',text:'「'+wd.dayName+'」完成率偏低（'+wd.rate+'%），可以关注这一天的安排。'})}if(hs.length>=2){var bh=hs[0],wh=hs[hs.length-1];if(bh.rate>0)ins.push({type:'positive',icon:'🏆',text:'「'+escapeHtml(bh.name)+'」是你最坚持的习惯，完成率 '+bh.rate+'%。'});if(wh.rate<bh.rate*.6&&wh.rate<60)ins.push({type:'negative',icon:'🎯',text:'「'+escapeHtml(wh.name)+'」完成率仅 '+wh.rate+'%，试试降低难度或调整时间。'})}if(tr.direction==='improving')ins.push({type:'positive',icon:'📈',text:'近期完成率呈上升趋势（'+tr.previousRate+'% → '+tr.recentRate+'%），保持势头！'});else if(tr.direction==='declining')ins.push({type:'negative',icon:'📉',text:'近期完成率有所下降（'+tr.previousRate+'% → '+tr.recentRate+'%），是否需要调整目标？'});else if(tr.direction!=='insufficient')ins.push({type:'neutral',icon:'➡️',text:'近期完成率保持稳定（约 '+tr.recentRate+'%），尝试增加一点挑战？'});if(m.bestStreak>=7)ins.push({type:'positive',icon:'🔥',text:'你曾连续打卡 '+m.bestStreak+' 天！这是你的最佳记录。'});var st2=calcStabilityIndex();if(st2.stddev>0){if(st2.stddev<=10)ins.push({type:'positive',icon:'🎯',text:'你的表现非常稳定（标准差 '+st2.stddev+'），说明习惯已经融入生活节奏。'});else if(st2.stddev>25)ins.push({type:'negative',icon:'🔄',text:'打卡波动较大（标准差 '+st2.stddev+'），试试固定每天的执行时间。'})}var gr=calcGrowthIndex();if(gr.score>=80)ins.push({type:'positive',icon:'🚀',text:'成长指数 '+gr.score+' 分，你的执行力正在持续提升！'});else if(gr.score>0&&gr.score<40)ins.push({type:'negative',icon:'💪',text:'成长指数偏低（'+gr.score+' 分），从小目标开始重新建立节奏。'});var wdr=ds.filter(function(d){return d.dayIndex>=1&&d.dayIndex<=5}),wer=ds.filter(function(d){return d.dayIndex===0||d.dayIndex===6});if(wdr.length>0&&wer.length>0){var wA=Math.round(wdr.reduce(function(s,d){return s+d.rate},0)/wdr.length),wE=Math.round(wer.reduce(function(s,d){return s+d.rate},0)/wer.length);if(Math.abs(wA-wE)>=20)ins.push({type:'neutral',icon:'📅',text:wA>wE?'工作日完成率（'+wA+'%）高于周末（'+wE+'%），周末可以放松一点。':'周末完成率（'+wE+'%）高于工作日（'+wA+'%），工作日在忙什么？'})}return ins}
+/* Render */
+var $todayDate,$statStreak,$statRate,$statTotal,$taskInput,$addBtn,$taskList,$taskListTitle,$emptyState,$reviewDate,$chroniclerContent,$chroniclerActions,$btnRefreshChronicle,$dragonVeinLine,$pillarSelect,$tabButtons,$checkinContent,$chronicleContent,$analysisContent,$archivesContent,$dateNav,$datePrev,$dateNext,$dateNavDisplay,$dateNavToday,$readonlyBanner,$keyMetrics,$weeklyBars,$weeklyLabels,$habitRows,$heatmapGrid,$heatmapMonthLabel,$heatmapPrev,$heatmapNext,$insightsList,$tutorContent,$welcomeOverlay,$welcomeIdentity,$welcomeTemplates,$welcomeSkip,$welcomeStart,$goalsToggle,$addGoalForm,$newGoalName,$goalLevelSelect,$cancelGoal,$saveGoal,$goalsList,$goalsEmpty,$taskGoalSelect,$goalParentSelect,$dataToggle,$dataPanel,$btnExport,$btnImport,$btnClearData,$importFileInput,$dataInfo,$dataMsg,$settingsName,$settingsAvatarFile,$avatarPreviewText,$avatarPreviewImg,$btnSaveCharacter,$btnToggleTheme,$coachSection,$coachAdviceList,$coachDismiss;
+function bindDOM(){
+  $todayDate=ge('today-date');$statStreak=ge('stat-streak');$statRate=ge('stat-rate');$statTotal=ge('stat-total');$taskInput=ge('new-task');$addBtn=ge('add-task');$taskList=ge('task-list');$taskListTitle=ge('task-list-title');$emptyState=ge('empty-state');$reviewDate=ge('review-date');$chroniclerContent=ge('chronicler-content');$chroniclerActions=ge('chronicler-actions');$btnRefreshChronicle=ge('btn-refresh-chronicle');$dragonVeinLine=ge('dragon-vein-line');$pillarSelect=ge('pillar-select');
+  $tabButtons=qsAll('.tab-btn');$checkinContent=ge('checkin-content');$chronicleContent=ge('chronicle-content');$analysisContent=ge('analysis-content');$archivesContent=ge('archives-content');$dateNav=ge('date-nav');$datePrev=ge('date-prev');$dateNext=ge('date-next');$dateNavDisplay=ge('date-nav-display');$dateNavToday=ge('date-nav-today');$readonlyBanner=ge('readonly-banner');
+  $keyMetrics=ge('key-metrics');$weeklyBars=ge('weekly-bars');$weeklyLabels=ge('weekly-labels');$habitRows=ge('habit-rows');$heatmapGrid=ge('heatmap-grid');$heatmapMonthLabel=ge('heatmap-month-label');$heatmapPrev=ge('heatmap-prev');$heatmapNext=ge('heatmap-next');$insightsList=ge('insights-list');$tutorContent=ge('tutor-content');
+  $welcomeOverlay=ge('welcome-overlay');$welcomeIdentity=ge('welcome-identity');$welcomeTemplates=ge('welcome-templates');$welcomeSkip=ge('welcome-skip');$welcomeStart=ge('welcome-start');
+  $goalsToggle=ge('goals-toggle');$addGoalForm=ge('add-goal-form');$newGoalName=ge('new-goal-name');$goalLevelSelect=ge('goal-level-select');$cancelGoal=ge('cancel-goal');$saveGoal=ge('save-goal');$goalsList=ge('goals-list');$goalsEmpty=ge('goals-empty');$taskGoalSelect=ge('task-goal-select');$goalParentSelect=ge('goal-parent-select');
+  $dataToggle=ge('data-toggle');$dataPanel=ge('data-panel');$btnExport=ge('btn-export');$btnImport=ge('btn-import');$btnClearData=ge('btn-clear-data');$importFileInput=ge('import-file-input');$dataInfo=ge('data-info');$dataMsg=ge('data-msg');$settingsName=ge('settings-name');$settingsAvatarFile=ge('settings-avatar-file');$avatarPreviewText=ge('avatar-preview-text');$avatarPreviewImg=ge('avatar-preview-img');$btnSaveCharacter=ge('btn-save-character');$btnToggleTheme=ge('btn-toggle-theme');
+  $coachSection=ge('coach-section');$coachAdviceList=ge('coach-advice-list');$coachDismiss=ge('coach-dismiss');
+}
+function ge(id){return document.getElementById(id)}
+function qsAll(s){return document.querySelectorAll(s)}
+var _cropImg=null,_cropScale=1,_cropOffX=0,_cropOffY=0,_cropSize=200,_cropDragging=!1,_cropDragSX=0,_cropDragSY=0,_cropDragOX=0,_cropDragOY=0;
+window.handleAvatarUpload=function(input){var f=input.files&&input.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){var img=new Image();img.onload=function(){showCrop(img)};img.src=e.target.result};r.readAsDataURL(f)};
+function showCrop(img){_cropImg=img;_cropScale=Math.max(0.5,_cropSize/Math.min(img.width,img.height));_cropOffX=0;_cropOffY=0;var co=ge('crop-overlay');co.style.display='flex';ge('crop-zoom').value=Math.round(_cropScale*100);renderCrop();window.addEventListener('resize',renderCrop)}
+function cropGeo(){var w=window.innerWidth,h=window.innerHeight,cx=w/2,cy=h/2-40,r=Math.min(w*0.38,150);return{cx:cx,cy:cy,r:r}}
+function renderCrop(){var cv=ge('crop-canvas'),dpr=window.devicePixelRatio||1,w=window.innerWidth,h=window.innerHeight;cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);var g=cropGeo(),iw=_cropImg.width*_cropScale,ih=_cropImg.height*_cropScale,ix=g.cx-iw/2+_cropOffX,iy=g.cy-ih/2+_cropOffY;ctx.clearRect(0,0,w,h);ctx.drawImage(_cropImg,ix,iy,iw,ih);ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.arc(g.cx,g.cy,g.r,0,Math.PI*2,!0);ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fill();ctx.restore();ctx.beginPath();ctx.arc(g.cx,g.cy,g.r,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,0.75)';ctx.lineWidth=2;ctx.setLineDash([6,3]);ctx.stroke();ctx.setLineDash([])}
+function cropStart(e){e.preventDefault();_cropDragging=!0;var p=e.touches?e.touches[0]:e;_cropDragSX=p.clientX;_cropDragSY=p.clientY;_cropDragOX=_cropOffX;_cropDragOY=_cropOffY;ge('crop-canvas').style.cursor='grabbing'}
+function cropMove(e){if(!_cropDragging)return;e.preventDefault();var p=e.touches?e.touches[0]:e;_cropOffX=_cropDragOX+(p.clientX-_cropDragSX);_cropOffY=_cropDragOY+(p.clientY-_cropDragSY);renderCrop()}
+function cropEnd(e){_cropDragging=!1;ge('crop-canvas').style.cursor='grab'}
+function confirmCrop(){var g=cropGeo(),iw=_cropImg.width*_cropScale,ih=_cropImg.height*_cropScale,ix=g.cx-iw/2+_cropOffX,iy=g.cy-ih/2+_cropOffY,sr=g.r/_cropScale,sx=(g.cx-ix)/_cropScale,sy=(g.cy-iy)/_cropScale;var o=document.createElement('canvas');o.width=_cropSize;o.height=_cropSize;var ctx=o.getContext('2d');ctx.beginPath();ctx.arc(_cropSize/2,_cropSize/2,_cropSize/2,0,Math.PI*2);ctx.clip();ctx.drawImage(_cropImg,sx-sr,sy-sr,sr*2,sr*2,0,0,_cropSize,_cropSize);_pendingAvatarData=o.toDataURL('image/jpeg',0.7);if($avatarPreviewImg){$avatarPreviewImg.src=_pendingAvatarData;$avatarPreviewImg.style.display='block'}if($avatarPreviewText)$avatarPreviewText.style.display='none';closeCrop()}
+function closeCrop(){ge('crop-overlay').style.display='none';_cropImg=null;window.removeEventListener('resize',renderCrop)}
+function cropZoomChange(){_cropScale=parseInt(ge('crop-zoom').value)/100;renderCrop()}
+function renderAll(){$todayDate.textContent=getReignYear(todayStr())+getSeasonMark(new Date().getMonth()+1)+' '+formatDate(todayStr());updateDateNavDisplay();updateDateNavVisibility();if(activeTab==='checkin'){var $rb=ge('return-banner'),$rbt=ge('return-banner-text');if(_returnGap>0&&$rb&&$rbt){var gap=_returnGap;$rbt.innerHTML='陛下回来了。'+(gap>1?'已有 <strong>'+gap+'</strong> 日未临朝。':'')+'紫宸殿一切如常——茶还是热的，奏章按日期排好了，起居注翻到了新的一页。<br><span style="font-size:0.65rem;">晴、简、玄——都在。</span>';$rb.style.display='block';_returnGap=0;setTimeout(function(){if($rb)$rb.style.display='none'},5000)}var $mb=ge('milestone-banner'),$mbt=ge('milestone-banner-text'),todayMS=_milestones.filter(function(m){return m.date===todayStr()});if(todayMS.length>0&&$mb&&$mbt){var ms=todayMS[todayMS.length-1];$mbt.textContent=ms.title+' — '+ms.detail;$mb.style.display='block';setTimeout(function(){if($mb)$mb.style.display='none'},6000)}}renderDragonVein();renderStats();var st=calcGrowthState();recordState(st);var $si=ge('state-indicator');if($si)$si.textContent=getAutoTitle();var $ned=ge('npc-eval-display');if($ned){var ev=getNPCEvaluation();$ned.textContent=ev;logNPCEval(ev)}var $nph=ge('npc-eval-history');if($nph){var tLog=_npcLog.filter(function(l){return l.date===todayStr()});if(tLog.length>1){var rl=tLog.slice(1,4);$nph.innerHTML=rl.map(function(l){return'<span>'+l.text+'</span>'}).join('');$nph.style.display='block'}else{$nph.style.display='none'}}var av=getUserAvatar(),$at=ge('header-avatar-text'),$ai=ge('header-avatar-img');if(av.indexOf('data:image/')===0){if($ai){$ai.src=av;$ai.style.display='block'}if($at)$at.style.display='none'}else{if($at){$at.textContent=av;$at.style.display='block'}if($ai)$ai.style.display='none'}detectMilestones();checkWeeklyReview();renderChamberlain();if(activeTab==='checkin'){renderCoach();renderGoals();renderTasks();renderReview()}else if(activeTab==='chronicle'){renderChronicle()}else if(activeTab==='analysis'){renderAnalysis()}else if(activeTab==='archives'){renderArchives()}}
+function renderDragonVein(){$dragonVeinLine.innerHTML='';var s=calcGlobalStreak(currentViewDate),c=Math.min(s,127);for(var i=0;i<c;i++){var t=document.createElement('span');t.className='tick';t.style.left=(i/127*100)+'%';if(s>=100)t.style.height='10px';$dragonVeinLine.appendChild(t)}}
+function renderStats(){$statStreak.textContent=calcGlobalStreak(currentViewDate);$statRate.textContent=calcTodayRate(currentViewDate)+'%';$statTotal.textContent=calcTotalCheckins(currentViewDate)}
+function renderTasks(){$taskList.innerHTML='';var vt=isViewingToday(),vd=currentViewDate;if(vt)$taskListTitle.textContent='今日政务';else $taskListTitle.textContent=formatDate(vd)+' 任务（历史）';if(tasks.length===0){$emptyState.style.display='block'}else{$emptyState.style.display='none'}var gs={};PILLAR_ORDER.forEach(function(p){gs[p]=[]});tasks.forEach(function(t){var p=t.pillar||'经世';if(gs[p])gs[p].push(t);else gs['经世'].push(t)});PILLAR_ORDER.forEach(function(pl){var it=gs[pl],hd=document.createElement('div');hd.style.cssText='font-size:0.7rem;font-weight:600;color:var(--color-celadon);padding:0.5rem 0 0.25rem;font-family:system-ui,sans-serif;letter-spacing:0.05em;';hd.textContent=PILLAR_NUM[pl]+' '+pl+' · '+PILLAR_DESC[pl];$taskList.appendChild(hd);if(it.length===0){var em=document.createElement('div');em.style.cssText='font-size:0.75rem;color:var(--text-tertiary);padding:0.3rem 0;font-style:italic;';em.textContent='—— 暂无政务 ——';$taskList.appendChild(em)}it.forEach(function(tk,idx){var li=document.createElement('li'),idDone=!!tk.history[vd];if(idDone)li.classList.add('done');var infoDiv=document.createElement('div');infoDiv.className='task-info';var ns=document.createElement('span');ns.className='task-name';ns.textContent=(idDone?'◆ ':'◇ ')+tk.name;infoDiv.appendChild(ns);var freq=tk.frequency||'daily';if(freq!=='daily'){var fs=document.createElement('span');fs.style.cssText='font-size:0.6rem;color:var(--text-tertiary);white-space:nowrap;font-family:system-ui,sans-serif;';fs.textContent={weekly:'每周',monthly:'每月'}[freq]||'';infoDiv.appendChild(fs)}var tsk=calcTaskStreak(tk,vd);if(tsk>=3){var ss=document.createElement('span');ss.className='task-streak';ss.textContent=tsk+'天';infoDiv.appendChild(ss)}if(tk.goalId){var lg=goals.find(function(g){return g.id===tk.goalId});if(lg){var gb=document.createElement('span');gb.style.cssText='font-size:0.6rem;color:var(--color-slate);white-space:nowrap;font-family:system-ui,sans-serif;';gb.textContent=lg.name;infoDiv.appendChild(gb)}}li.appendChild(infoDiv);var actDiv=document.createElement('div');actDiv.className='task-actions';var doneBtn=document.createElement('button');doneBtn.textContent=idDone?'◆ 撤销':'打卡';doneBtn.disabled=!vt;var ti=tasks.indexOf(tk);doneBtn.addEventListener('click',function(){doCheckin(ti)});actDiv.appendChild(doneBtn);if(vt){var delBtn=document.createElement('button');delBtn.className='delete-btn';delBtn.textContent='×';delBtn.addEventListener('click',function(){if(confirm('确定删除习惯「'+tk.name+'」吗？')){tasks.splice(tasks.indexOf(tk),1);saveTasks();refreshAllTaskDoneStatus(todayStr());renderAll()}});actDiv.appendChild(delBtn)}li.appendChild(actDiv);if(!_firstRenderDone)li.style.animation='unfurlUp 0.35s cubic-bezier(0.16,1,0.3,1) '+(idx*0.05)+'s both';$taskList.appendChild(li)})});if(tasks.length>0)_firstRenderDone=!0}
+function renderReview(){var vt=isViewingToday(),vd=currentViewDate;if(vt)$reviewDate.textContent=formatDate(vd);else $reviewDate.textContent=formatDate(vd)+' · 起居注存档';var ct=(vt||!reviews[vd])?chronicleToday(vd):reviews[vd];if(vt){reviews[vd]=ct;saveReviews()}$chroniclerContent.innerHTML=ct;var yrs=getAppYears(),crRank=yrs>=10?'太史令':(yrs>=5?'翰林院修史官':(yrs>=2?'翰林院修撰':'翰林院编修')),cn=ge('chronicler-display-name');if(cn)cn.textContent=crRank+' · 简';$chroniclerActions.style.display=vt?'block':'none'}
+function renderGoals(){if(goals.length===0){$goalsList.innerHTML='';$goalsEmpty.style.display='block';updateGoalSelect();return}$goalsEmpty.style.display='none';$goalsList.innerHTML=goals.map(function(g){var p=calcGoalProgress(g.id),ll={long:'长期',mid:'中期',short:'短期'},lc=tasks.filter(function(t){return t.goalId===g.id}).length,pl='';if(g.parentId){var pr=goals.find(function(x){return x.id===g.parentId});if(pr)pl='<span style="font-size:0.62rem;color:var(--text-tertiary);display:block;">↳ 属于「'+escapeHtml(pr.name)+'」</span>'}return'<div class="goal-card '+g.level+'"><div class="goal-header"><span class="goal-name">'+escapeHtml(g.name)+'</span><span class="goal-badge '+g.level+'">'+(ll[g.level]||'')+'</span></div>'+pl+'<div class="goal-progress"><div class="goal-progress-bar"><div class="goal-progress-fill '+g.level+'" style="width:'+p.overallRate+'%;"></div></div></div><div class="goal-stats"><span>总体 '+p.overallRate+'%（'+p.overallDone+'/'+p.overallTotal+'）</span><span>'+lc+' 个习惯</span><button class="goal-delete" data-goal-id="'+g.id+'" title="删除目标">×</button></div></div>'}).join('');$goalsList.querySelectorAll('.goal-delete').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();var gid=this.getAttribute('data-goal-id'),gn='',g2=goals.find(function(x){return x.id===gid});if(g2)gn=g2.name;if(confirm('确定删除目标「'+gn+'」吗？（关联的习惯不会被删除）')){goals=goals.filter(function(x){return x.id!==gid});tasks.forEach(function(t){if(t.goalId===gid)t.goalId=null});saveGoals();saveTasks();renderAll()}})});updateGoalSelect()}
+function renderCoach(){if(_coachDismissed){$coachSection.style.display='none';return}var a=generateCoachAdvice();if(a.length===0){$coachSection.style.display='none';return}$coachSection.style.display='block';$coachAdviceList.innerHTML=a.map(function(x){return'<div class="coach-advice-item '+x.type+'"><span class="advice-icon">'+x.icon+'</span><span>'+x.text+'</span></div>'}).join('')}
+function updateGoalSelect(){var cv=$taskGoalSelect.value;$taskGoalSelect.innerHTML='<option value="">关联目标（可选）</option>'+goals.map(function(g){var l={long:'长',mid:'中',short:'短'};return'<option value="'+g.id+'">'+l[g.level]+' '+escapeHtml(g.name)+'</option>'}).join('');$taskGoalSelect.value=cv;$taskGoalSelect.style.display=goals.length>0?'block':'none'}
+function renderAnalysis(){var ad=getAllTrackedDates();$tutorContent.innerHTML=tutorAdvise();var yrs=getAppYears(),trRank=yrs>=10?'三朝帝师':(yrs>=5?'太傅':(yrs>=2?'太傅':'帝师')),tn=ge('tutor-display-name');if(tn)tn.textContent=trRank+' · 玄';if(ad.length===0||tasks.length===0){$insightsList.innerHTML='<div class="analysis-empty"><div class="icon">◇</div><p>还没有足够的数据</p><p style="font-size:0.8rem;">添加习惯并打卡后，这里会显示深度分析</p></div>';$keyMetrics.innerHTML='';$weeklyBars.innerHTML='';$weeklyLabels.innerHTML='';$habitRows.innerHTML='';$heatmapGrid.innerHTML='';$heatmapMonthLabel.textContent='';return}renderSmartInsights();renderKeyMetrics();renderWeeklyTrends();renderHabitConsistency();renderMonthHeatmap()}
+function renderKeyMetrics(){var m=calcKeyMetrics(),st2=calcStabilityIndex(),gr=calcGrowthIndex(),tr=calcTrendDirection(),ar=tr.direction==='improving'?'↑':(tr.direction==='declining'?'↓':'→');$keyMetrics.innerHTML='<div class="metric-card"><div class="metric-value accent">'+m.bestStreak+'</div><div class="metric-sub" style="font-size:0.6rem;color:var(--text-tertiary);">连续执政</div><div class="metric-label">最长连胜</div></div><div class="metric-card"><div class="metric-value">'+m.overallRate+'%</div><div class="metric-sub" style="font-size:0.6rem;color:var(--text-tertiary);">近14日趋势 <span style="color:'+(tr.direction==='improving'?'var(--color-success)':(tr.direction==='declining'?'var(--color-cinnabar)':'var(--text-tertiary)'))+'">'+ar+' '+tr.recentRate+'%</span></div><div class="metric-label">总完成率</div></div><div class="metric-card"><div class="metric-value'+(gr.score>=80?'':(gr.score>=60?' blue':' red'))+'">'+gr.score+'</div><div class="metric-sub" style="font-size:0.6rem;color:var(--text-tertiary);">'+gr.label+'</div><div class="metric-label">成长力</div></div><div class="metric-card"><div class="metric-value'+(st2.score>=80?'':(st2.score>=60?' blue':' red'))+'">'+st2.score+'</div><div class="metric-sub" style="font-size:0.6rem;color:var(--text-tertiary);">'+st2.label+'</div><div class="metric-label">稳定度</div></div>'}
+function renderWeeklyTrends(){var d=calcWeeklyTrends();if(d.length===0){$weeklyBars.innerHTML='<div style="text-align:center;padding:2rem;color:var(--text-tertiary);width:100%;">需要至少一周的数据</div>';$weeklyLabels.innerHTML='';return}$weeklyBars.innerHTML=d.map(function(w){var h=Math.max(w.rate,2);return'<div class="bar'+(w.rate===0?' zero':'')+'" style="height:'+h+'%;" title="'+w.weekLabel+': '+w.rate+'%"></div>'}).join('');$weeklyLabels.innerHTML=d.map(function(w){return'<div class="bar-label">'+w.weekLabel+'</div>'}).join('')}
+function renderHabitConsistency(){var h=calcHabitConsistency();if(h.length===0){$habitRows.innerHTML='<div style="text-align:center;padding:1.5rem;color:var(--text-tertiary);">暂无习惯数据</div>';return}$habitRows.innerHTML=h.map(function(x){var cl=x.rate>=70?'high':(x.rate>=40?'mid':'low');return'<div class="habit-row"><span class="habit-name" title="'+x.name+'">'+x.name+'</span><div class="progress-bar-outer"><div class="progress-bar-inner '+cl+'" style="width:'+x.rate+'%;"></div></div><span class="habit-rate">'+x.rate+'%</span></div>'}).join('')}
+function renderMonthHeatmap(){var nw=new Date(),y=nw.getFullYear(),m=nw.getMonth()+1+analysisMonthOffset;while(m<1){m+=12;y--}while(m>12){m-=12;y++}var nm=nw.getMonth()+1;if(y>nw.getFullYear()||(y===nw.getFullYear()&&m>nm)){y=nw.getFullYear();m=nm;analysisMonthOffset=0}var d=calcMonthHeatmap(y,m);$heatmapMonthLabel.textContent=d.monthName;$heatmapPrev.disabled=!1;$heatmapNext.disabled=(y===nw.getFullYear()&&m===nm);$heatmapGrid.innerHTML=d.cells.map(function(c){if(c.type==='offset')return'<div class="heatmap-cell offset"></div>';var cls='level-'+c.level;if(c.isToday)cls+=' today-cell';var t=c.date?formatDate(c.date)+': '+c.completions+'/'+tasks.length+' 完成':'';return'<div class="heatmap-cell '+cls+'" title="'+t+'">'+(c.day||'')+'</div>'}).join('')}
+function renderSmartInsights(){var ins=generateInsights();if(ins.length===0){$insightsList.innerHTML='<div style="text-align:center;padding:1rem;color:var(--text-tertiary);">需要更多数据来生成洞察</div>';return}$insightsList.innerHTML=ins.map(function(x){return'<div class="insight-card '+x.type+'"><span class="insight-icon">'+x.icon+'</span>'+x.text+'</div>'}).join('')}
+/* Archives */
+function compileMonthly(y,m){var ad=getAllTrackedDates(),md=ad.filter(function(d){var p=d.split('-');return parseInt(p[0])===y&&parseInt(p[1])===m});if(md.length===0)return null;var td=0,tp=md.length*tasks.length;md.forEach(function(d){tasks.forEach(function(t){if(t.history[d])td++})});var rate=tp>0?Math.round((td/tp)*100):0,ps={};PILLAR_ORDER.forEach(function(p){ps[p]={done:0,total:0}});tasks.forEach(function(t){var p=t.pillar||'经世';md.forEach(function(d){ps[p].total++;if(t.history[d])ps[p].done++})});var bp='',wp='',br=0,wr=100;PILLAR_ORDER.forEach(function(p){var r=ps[p].total>0?Math.round((ps[p].done/ps[p].total)*100):0;if(r>=br){br=r;bp=p}if(r<=wr){wr=r;wp=p}});var ad2=0,fd2=0;md.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});if(dn>0)ad2++;if(dn===tasks.length)fd2++});var streak=calcGlobalStreak(md[md.length-1]),pts=[];pts.push('<p>'+getReignYear(md[0])+''+m+'月。陛下临朝 <span class="arch-stat good">'+md.length+'</span> 日，共理政务 <span class="arch-stat good">'+td+'</span> 件，完成率 <span class="arch-stat '+(rate>=70?'good':(rate>=40?'neutral':'warn'))+'">'+rate+'%</span>。</p>');pts.push('<p>四柱之中，<strong>'+bp+'</strong>最勤（'+br+'%），<strong>'+wp+'</strong>稍疏（'+wr+'%）。</p>');if(fd2>=3)pts.push('<p>本月有 <span class="arch-stat good">'+fd2+'</span> 日四柱俱勤，陛下圣明。</p>');if(ad2<md.length)pts.push('<p>空朝 <span class="arch-stat warn">'+(md.length-ad2)+'</span> 日。臣简谨录。</p>');pts.push('<p>月末连续执政 <span class="arch-stat good">'+streak+'</span> 日。</p>');if(goals.length>0){var gs2=[];goals.forEach(function(g){var p=calcGoalProgress(g.id);if(p.overallRate>=50)gs2.push('「'+escapeHtml(g.name)+'」进至'+p.overallRate+'%')});if(gs2.length>0)pts.push('<p>目标：'+gs2.join('；')+'。</p>')}pts.push('<p style="text-align:right;font-size:0.65rem;color:var(--text-tertiary);">——太史令·简 编纂</p>');return pts.join('')}
+function compileSeasonal(y,s){var sms={春:[3,4,5],夏:[6,7,8],秋:[9,10,11],冬:[12,1,2]},ms=sms[s],ad=getAllTrackedDates(),sd=ad.filter(function(d){var p=d.split('-'),yy=parseInt(p[0]),mm=parseInt(p[1]);if(s==='冬')return(yy===y&&mm===12)||(yy===y+1&&(mm===1||mm===2));return yy===y&&ms.indexOf(mm)!==-1});if(sd.length<7)return null;var td=0,tp=sd.length*tasks.length;sd.forEach(function(d){tasks.forEach(function(t){if(t.history[d])td++})});var rate=tp>0?Math.round((td/tp)*100):0,ps={};PILLAR_ORDER.forEach(function(p){ps[p]={done:0,total:0}});tasks.forEach(function(t){var p=t.pillar||'经世';sd.forEach(function(d){ps[p].total++;if(t.history[d])ps[p].done++})});var bp='',br=0;PILLAR_ORDER.forEach(function(p){var r=ps[p].total>0?Math.round((ps[p].done/ps[p].total)*100):0;if(r>=br){br=r;bp=p}});var fd2=0;sd.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});if(dn===tasks.length)fd2++});var mid=Math.floor(sd.length/2),fh=sd.slice(0,mid),sh=sd.slice(mid);function hr(ds){if(ds.length===0)return 0;var d2=0,tt=ds.length*tasks.length;ds.forEach(function(dd){tasks.forEach(function(t){if(t.history[dd])d2++})});return Math.round((d2/tt)*100)}var fr=hr(fh),sr=hr(sh),tr=sr-fr,pts=[];pts.push('<p>'+getReignYear(sd[0])+'<strong>'+s+'纪</strong>。历 <span class="arch-stat good">'+sd.length+'</span> 日，政务 <span class="arch-stat good">'+td+'</span> 件，完成率 <span class="arch-stat '+(rate>=70?'good':(rate>=40?'neutral':'warn'))+'">'+rate+'%</span>。</p>');pts.push('<p>'+bp+'最勤（'+br+'%）。四柱俱勤 <span class="arch-stat good">'+fd2+'</span> 日。</p>');if(tr>=10)pts.push('<p class="chr-gold">此季之势，蒸蒸日上。较前半季精进 <span class="arch-stat good">+'+tr+'%</span>。陛下励精图治，臣为陛下贺。</p>');else if(tr<=-10)pts.push('<p class="chr-warn">此季后半稍懈，下滑 <span class="arch-stat warn">'+tr+'%</span>。愿陛下新季重整朝纲。</p>');else pts.push('<p>此季之势，稳中有进。守成亦是进取。</p>');pts.push('<p style="text-align:right;font-size:0.65rem;color:var(--text-tertiary);">——太史令·简 编纂</p>');return pts.join('')}
+function compileBenji(){var ad=getAllTrackedDates();if(ad.length<14||tasks.length===0)return null;var td=0,tp=ad.length*tasks.length;ad.forEach(function(d){tasks.forEach(function(t){if(t.history[d])td++})});var rate=tp>0?Math.round((td/tp)*100):0,ps={};PILLAR_ORDER.forEach(function(p){ps[p]={done:0,total:0}});tasks.forEach(function(t){var p=t.pillar||'经世';ad.forEach(function(d){ps[p].total++;if(t.history[d])ps[p].done++})});var bp='',br=0;PILLAR_ORDER.forEach(function(p){var r=ps[p].total>0?Math.round((ps[p].done/ps[p].total)*100):0;if(r>=br){br=r;bp=p}});var bs=0,as={};tasks.forEach(function(t){Object.keys(t.history).forEach(function(d){if(t.history[d])as[d]=!0})});var sad=Object.keys(as).sort(),cr=0;for(var i=0;i<sad.length;i++){if(i===0)cr=1;else if(daysBetween(sad[i],sad[i-1])===1)cr++;else cr=1;if(cr>bs)bs=cr}var fd2=0;ad.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});if(dn===tasks.length)fd2++});var ey=[];ad.forEach(function(d){var yy=parseInt(d.split('-')[0]);if(ey.indexOf(yy)===-1)ey.push(yy)});var m=calcKeyMetrics(),st2=calcStabilityIndex(),gr=calcGrowthIndex(),pts=[];pts.push('<p>帝自 <strong>'+formatDate(ad[0])+'</strong> 始临紫宸殿，迄今 <span class="arch-stat good">'+ad.length+'</span> 日，理政 <span class="arch-stat good">'+td+'</span> 件，总成率 <span class="arch-stat '+(rate>=70?'good':(rate>=40?'neutral':'warn'))+'">'+rate+'%</span>。</p>');pts.push('<p>四柱之中，<strong>'+bp+'</strong>最勤（'+br+'%），为治国之基石。最佳执政 <span class="arch-stat good">'+bs+'</span> 日不断。</p>');pts.push('<p>四柱俱勤之日凡 <span class="arch-stat good">'+fd2+'</span> 日。稳定度 '+st2.score+'（'+st2.label+'），成长力 '+gr.score+'（'+gr.label+'）。</p>');if(ey.length>=2){pts.push('<p>起居注跨越 <span class="arch-stat good">'+ey.length+'</span> 个春秋。');if(ey.length>=3)pts.push('三载之政，已成气象。')}if(_milestones.length>0){var ml=_milestones.filter(function(m){return m.type!=='first_checkin'}).slice(-3);if(ml.length>0){pts.push('<p>要事录：');ml.forEach(function(m){pts.push(m.title+'（'+formatDate(m.date)+'）&nbsp;')});pts.push('</p>')}}var st=calcGrowthState(),coda='';if(st.state==='突破')coda='帝业方兴，来日可期。';else if(st.state==='稳定')coda='江山稳固，日复一日即是盛世。';else if(st.state==='坚持')coda='日日临朝，即是明君。';else if(st.state==='低谷'||st.state==='懈怠')coda='朝纲偶弛，然史笔不隐。起伏皆是本纪。';else coda='新朝初立，史册初开。';pts.push('<p style="margin-top:0.5rem;">'+coda+'</p>');var after=[];if(bs>=30)after.push('后世史家评曰：「此朝虽短，然'+bs+'日不辍，古之明君不过如此。」');else if(bs>=7)after.push('野史载：帝曾连续'+bs+'日临朝，紫宸殿灯火彻夜不熄。');if(ad.length>=100)after.push('千年之后，考古学家在紫宸殿遗址发现大量起居注残卷，称其为「数字时代最完整的个人史料」。');if(rate>=80)after.push('民间传说：帝在位期间，京城米价平稳，百姓安居。茶楼说书人最爱讲的，是帝深夜批奏章的故事。');else if(rate>=50)after.push('坊间小儿皆以帝为榜样。母亲训子：「再不用功，将来如何面圣？」');if(fd2>=10)after.push('《后世考》：帝四柱俱勤之日凡'+fd2+'日。史家争论——帝是否需要睡眠？');if(ey.length>=2)after.push('后世帝王学必读教材《女帝起居注》——据说考前通宵背「连续执政」那一段，可保及格。');if(tasks.length>=5)after.push('传说帝每天批'+tasks.length+'类奏章。后宫妃嫔最大的情敌不是其他妃子——是奏章。');if(!after.length)after.push('史官简在起居注边缘写下一行小字：「此朝虽新，已见气象」。后世拍卖会，这一页拍出天价。');var at=after[Math.floor(Math.random()*after.length)];pts.push('<div class="arch-divider">—— ◈ ——</div>');pts.push('<p style="font-size:0.7rem;color:var(--text-tertiary);font-style:italic;">后日谈：'+at+'</p>');pts.push('<p style="text-align:right;font-size:0.65rem;color:var(--text-tertiary);">——太史令·简 谨纂</p>');return pts.join('')}
+function compileAnnual(y){var ad=getAllTrackedDates(),yd=ad.filter(function(d){return parseInt(d.split('-')[0])===y});if(yd.length<30)return null;var td=0,tp=yd.length*tasks.length;yd.forEach(function(d){tasks.forEach(function(t){if(t.history[d])td++})});var rate=tp>0?Math.round((td/tp)*100):0,ps={};PILLAR_ORDER.forEach(function(p){ps[p]={done:0,total:0}});tasks.forEach(function(t){var p=t.pillar||'经世';yd.forEach(function(d){ps[p].total++;if(t.history[d])ps[p].done++})});var bp='',br=0;PILLAR_ORDER.forEach(function(p){var r=ps[p].total>0?Math.round((ps[p].done/ps[p].total)*100):0;if(r>=br){br=r;bp=p}});var bs=0,as={};tasks.forEach(function(t){Object.keys(t.history).forEach(function(d){if(t.history[d])as[d]=!0})});var sad=Object.keys(as).sort(),cr=0;for(var i=0;i<sad.length;i++){if(i===0)cr=1;else if(daysBetween(sad[i],sad[i-1])===1)cr++;else cr=1;if(cr>bs)bs=cr}var fd2=0;yd.forEach(function(d){var dn=0;tasks.forEach(function(t){if(t.history[d])dn++});if(dn===tasks.length)fd2++});var ey=[];ad.forEach(function(d){var yy=parseInt(d.split('-')[0]);if(ey.indexOf(yy)===-1)ey.push(yy)});var pts=[];pts.push('<p><strong>'+getReignYear(yd[0])+'帝纪</strong>。陛下临朝 <span class="arch-stat good">'+yd.length+'</span> 日，理政 <span class="arch-stat good">'+td+'</span> 件，总完成率 <span class="arch-stat '+(rate>=70?'good':(rate>=40?'neutral':'warn'))+'">'+rate+'%</span>。</p>');pts.push('<p>四柱之中，<strong>'+bp+'</strong>最勤（'+br+'%），为治国之基石。</p>');pts.push('<p>本年最佳连续执政 <span class="arch-stat good">'+bs+'</span> 日。四柱俱勤之日 <span class="arch-stat good">'+fd2+'</span> 日。</p>');if(ey.length>=2){pts.push('<p>起居注已跨越 <span class="arch-stat good">'+ey.length+'</span> 个春秋。史册渐成，陛下之业，非一日之功也。</p>');if(ey.length>=3)pts.push('<p class="chr-gold">三载之治，已可称盛世。臣简白首为史，幸睹此世。</p>')}pts.push('<div class="arch-divider">—— ◈ ——</div>');pts.push('<p>右为<strong>《'+getReignYear(yd[0])+'帝纪》</strong>。臣简奉敕修纂。</p>');pts.push('<p style="text-align:right;font-size:0.65rem;color:var(--text-tertiary);">——翰林院修史官·简 谨纂</p>');return pts.join('')}
+function renderChronicle(){var q=(ge('chronicle-search').value||'').trim(),ad=getAllTrackedDates().sort().reverse();if(q){ad=ad.filter(function(d){return d===q})}ge('chronicle-count').textContent=ad.length>0?'共 '+ad.length+' 日':'';var tl=ge('chronicle-timeline');if(ad.length===0){tl.innerHTML='<div class="timeline-empty"><p style="font-size:0.85rem;">'+(q?'该日无记录':'尚无记录')+'</p><p style="font-size:0.72rem;color:var(--text-tertiary);">'+(q?'换个日期试试':'开始打卡后，此处自会累积。')+'</p></div>';return}var cl=['史笔如铁——但每一笔，臣都记得。','日日录之，不觉岁月已积。','臣无事可记——便是最好的日子。','此卷渐厚，陛下可知自己走了多远。','臣偶尔翻旧卷，墨迹犹新。','右为起居注日录。臣简谨纂。'];tl.innerHTML=ad.map(function(d){var done=[],miss=[],rn=getReignYear(d);tasks.forEach(function(t){if(t.history[d])done.push(t.name);else if(t.frequency==='daily')miss.push(t.name)});var lines=[];if(done.length)lines.push('<p>✓ '+done.map(function(n){return'<strong>'+escapeHtml(n)+'</strong>'}).join('、')+'</p>');if(miss.length)lines.push('<p style="color:var(--text-tertiary);">✗ '+miss.map(function(n){return escapeHtml(n)}).join('、')+'</p>');if(!done.length&&!miss.length)lines.push('<p style="color:var(--text-tertiary);">是日无事</p>');var dt=new Date(d),dd=String(dt.getDate()).padStart(2,'0'),mm=dt.getMonth()+1,ww=WEEKDAY_NAMES[dt.getDay()];return'<div class="timeline-entry"><div class="timeline-date"><span class="tl-day">'+dd+'</span><span class="tl-sub">'+rn+' · '+mm+'月 '+ww+'</span></div><div class="timeline-body">'+lines.join('')+'</div></div>'}).join('')+(ad.length>0?'<div class="chronicler-card" style="margin-top:1rem;"><div class="chronicler-avatar" aria-hidden="true"></div><div class="chronicler-body"><span class="chronicler-name">太史令 · 简</span><div class="chronicler-content"><p>'+cl[Math.floor(Math.random()*cl.length)]+'</p></div></div></div>':'')}
+function renderArchives(){var nw=new Date(),y=nw.getFullYear(),m=nw.getMonth()+1,s=getSeasonName(m),ad=getAllTrackedDates(),benji=compileBenji();if(benji){var fy=ad.length>0?parseInt(ad[0].split('-')[0]):y,ly=ad.length>0?parseInt(ad[ad.length-1].split('-')[0]):y;ge('benji-label').textContent=getReignYear(ad[0]||todayStr())+'—'+(fy!==ly?getReignYear(ad[ad.length-1]):'');ge('benji-content').innerHTML=benji;ge('benji-archive').style.display='block'}else{ge('benji-archive').style.display='none'}var monthly=compileMonthly(y,m);if(monthly){ge('monthly-label').textContent=getReignYear(todayStr())+''+m+'月录';ge('monthly-content').innerHTML=monthly;ge('monthly-archive').style.display='block'}else{ge('monthly-archive').style.display='none'}var seasonal=compileSeasonal(y,s);if(seasonal){ge('seasonal-label').textContent=getReignYear(todayStr())+''+s+'纪';ge('seasonal-content').innerHTML=seasonal;ge('seasonal-archive').style.display='block'}else{ge('seasonal-archive').style.display='none'}var annual=compileAnnual(y);if(annual){ge('annual-label').textContent=getReignYear(todayStr())+'帝纪';ge('annual-content').innerHTML=annual;ge('annual-archive').style.display='block'}else{ge('annual-archive').style.display='none'}var otd=getOnThisDay();if(otd.length>0){ge('onthisday-label').textContent=todayStr().slice(5);ge('onthisday-content').innerHTML=otd.map(function(x){return'<p><strong>'+x.date.slice(0,4)+'年</strong> — '+x.title+'：'+x.detail+'</p>'}).join('');ge('onthisday-archive').style.display='block'}else{ge('onthisday-archive').style.display='none'}if(!benji&&!monthly&&!seasonal&&!annual&&otd.length===0){ge('monthly-label').textContent='';ge('monthly-content').innerHTML='<div class="analysis-empty"><div class="icon">◇</div><p>国史馆尚空</p><p style="font-size:0.8rem;">至少需要一个月的数据，史官方可编纂月录。坚持打卡，让起居注积成史册。</p></div>';ge('monthly-archive').style.display='block';ge('seasonal-archive').style.display='none';ge('annual-archive').style.display='none'}}
+/* Nav */
+function isViewingToday(){return currentViewDate===todayStr()}
+function goToPreviousDay(){currentViewDate=daysAgo(currentViewDate,1);refreshAllTaskDoneStatus(todayStr());renderAll()}
+function goToNextDay(){var t=todayStr();if(currentViewDate>=t)return;currentViewDate=daysAgo(currentViewDate,-1);if(currentViewDate>t)currentViewDate=t;refreshAllTaskDoneStatus(t);renderAll()}
+function goToToday(){currentViewDate=todayStr();checkDailyRefresh();renderAll()}
+function updateDateNavDisplay(){$dateNavDisplay.textContent=formatDateFull(currentViewDate);$dateNext.disabled=currentViewDate>=todayStr()}
+function updateDateNavVisibility(){var vt=isViewingToday(),oc=activeTab==='checkin',su=!vt&&oc;$dateNav.style.display=su?'flex':'none';$readonlyBanner.style.display=su?'block':'none';var as=document.querySelector('.add-task-section');if(as)as.style.display=(vt&&oc)?'flex':'none'}
+function switchTab(tn){activeTab=tn;$tabButtons.forEach(function(b){var ia=b.getAttribute('data-tab')===tn;b.classList.toggle('active',ia);b.setAttribute('aria-selected',ia?'true':'false')});$checkinContent.style.display=(tn==='checkin')?'block':'none';$chronicleContent.style.display=(tn==='chronicle')?'block':'none';$analysisContent.style.display=(tn==='analysis')?'block':'none';$archivesContent.style.display=(tn==='archives')?'block':'none';renderAll()}
+/* Actions */
+function doCheckin(idx){var t=todayStr(),tk=tasks[idx],wasDone=!!tk.history[t];if(wasDone){delete tk.history[t];tk.done=!1}else{tk.done=!0;tk.history[t]=!0}saveTasksDebounced();if(!wasDone&&_firstCheckinEver){_firstCheckinEver=!1;localStorage.setItem('has_ever_checked_in','1')}var ad=!wasDone&&tasks.length>0&&tasks.every(function(x){return!!x.history[t]}),its=$taskList.querySelectorAll('li');if(its[idx]&&!wasDone){its[idx].classList.add('seal-stamp');setTimeout(function(){if(its[idx])its[idx].classList.remove('seal-stamp')},900)}renderAll();var sv=document.querySelectorAll('.stat-value');sv.forEach(function(e){e.classList.add('ticking')});setTimeout(function(){sv.forEach(function(e){e.classList.remove('ticking')})},400);if(ad&&tasks.length>=3)setTimeout(function(){var ct=ge('chamberlain-text');if(ct)ct.innerHTML='全勤！晴去告诉简大人——今日起居注可以写「四柱俱勤」了。<span class="chl-warm">晴为陛下高兴。</span>';var nd=ge('npc-eval-display');if(nd){var ce=['「今日紫宸殿的灯，从头亮到尾。」——更夫','「听说陛下今日全勤？臣妾让人备了夜宵。」——德妃','「全勤之日，史官最忙——但臣忙得开心。」——太史令·简','「今日朝中无事——因为陛下把事都做完了。」——尚书令'];nd.textContent=ce[Math.floor(Math.random()*ce.length)]}var dl=ge('dragon-vein-line');if(dl){dl.style.transition='opacity 0.15s';dl.style.opacity='0.5';setTimeout(function(){dl.style.opacity='1'},150)}showDataMsg('success','今日四柱俱勤。起居注上，这一页满满当当。')},300)}
+function addTask(){var n=$taskInput.value.trim();if(!n)return;var gi=$taskGoalSelect.value||null,freq=document.getElementById('task-frequency').value||'daily',pl=$pillarSelect.value||'经世';tasks.push({id:'task_'+Date.now()+'_'+Math.random().toString(36).substr(2,6),name:n,done:!1,history:{},goalId:gi,frequency:freq,pillar:pl});$taskInput.value='';saveTasks();renderAll();$taskInput.focus()}
+/* Welcome */
+function checkFirstVisit(){if(userProfile&&(userProfile.name||userProfile.skipped))return!1;showWelcome();return!0}
+function showWelcome(){_selectedTemplates=[];_welcomeStep=1;$welcomeOverlay.style.display='flex';showWelcomeStep(1)}
+function showWelcomeStep(n){_welcomeStep=n;for(var i=1;i<=4;i++){var s=ge('welcome-step-'+i);if(s)s.style.display=(i===n)?'block':'none'}if(n===4){$welcomeIdentity.value='';setTimeout(function(){$welcomeIdentity.focus()},200)}}
+function handleWelcomeStart(){var id=$welcomeIdentity.value.trim();if(!id&&_selectedTemplates.length===0){closeWelcome();return}userProfile={createdAt:todayStr(),name:id||''};saveUserProfile();_selectedTemplates.forEach(function(h){var pl='经世';if(h.indexOf('跑')>=0||h.indexOf('运动')>=0)pl='演武';else if(h.indexOf('碳水')>=0||h.indexOf('早睡')>=0)pl='摄生';else if(h.indexOf('技能')>=0||h.indexOf('Rust')>=0)pl='工器';tasks.push({id:'task_'+Date.now()+'_'+Math.random().toString(36).substr(2,6),name:h,done:!1,history:{},pillar:pl})});saveTasks();closeWelcome();renderAll()}
+function handleWelcomeSkip(){userProfile={createdAt:todayStr(),skipped:!0};saveUserProfile();closeWelcome()}
+function handleTemplateClick(btn){var h=btn.getAttribute('data-habit');btn.classList.toggle('selected');if(btn.classList.contains('selected'))_selectedTemplates.push(h);else _selectedTemplates=_selectedTemplates.filter(function(x){return x!==h})}
+function closeWelcome(){$welcomeOverlay.style.display='none'}
+/* Data management */
+function collectAllData(){return{schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),tasks:tasks,reviews:reviews,goals:goals,userProfile:userProfile,lastActiveDate:lastActiveDate}}
+function validateImportData(d){if(!d||typeof d!=='object')return{valid:!1,error:'数据格式无效'};if(!d.tasks||!Array.isArray(d.tasks))return{valid:!1,error:'数据缺少 tasks 数组'};for(var i=0;i<d.tasks.length;i++){var t=d.tasks[i];if(!t.id||!t.name)return{valid:!1,error:'第 '+(i+1)+' 个任务缺少 id 或 name'}}if(d.goals&&!Array.isArray(d.goals))return{valid:!1,error:'goals 必须是数组'};if(d.reviews&&typeof d.reviews!=='object')return{valid:!1,error:'reviews 格式无效'};return{valid:!0}}
+function exportData(){var d=collectAllData(),j=JSON.stringify(d,null,2),b=new Blob([j],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='女帝起居注_备份_'+todayStr()+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);showDataMsg('success','数据已导出（'+tasks.length+' 个习惯，'+goals.length+' 个目标）');updateDataInfo()}
+function importData(file){var r=new FileReader();r.onload=function(e){try{var d=JSON.parse(e.target.result),v=validateImportData(d);if(!v.valid){showDataMsg('error',v.error);return}if(!confirm('即将导入数据：\n • '+d.tasks.length+' 个习惯\n • '+(d.goals?d.goals.length:0)+' 个目标\n\n当前数据将被替换。建议先导出备份。\n确定继续？'))return;tasks=d.tasks||[];reviews=d.reviews||{};goals=d.goals||[];if(d.userProfile)userProfile=d.userProfile;if(d.lastActiveDate)lastActiveDate=d.lastActiveDate;tasks.forEach(function(t){if(!t.history)t.history={};if(!t.id)t.id='task_'+Date.now()+'_'+Math.random().toString(36).substr(2,6);if(!t.frequency)t.frequency='daily';if(t.done===undefined)t.done=!1;if(!t.pillar)t.pillar='经世'});saveTasks();saveReviews();saveGoals();saveUserProfile();saveLastActiveDate(lastActiveDate||todayStr());localStorage.setItem('schema_version',SCHEMA_VERSION);showDataMsg('success','导入成功！'+tasks.length+' 个习惯已加载');updateDataInfo();renderAll()}catch(err){showDataMsg('error','文件解析失败：'+err.message)}};r.readAsText(file)}
+function clearAllData(){if(!confirm('确定要清除所有数据吗？\n\n这将删除：\n • 所有习惯和打卡记录\n • 所有目标\n • 所有复盘\n • 用户身份\n\n此操作不可恢复！建议先导出备份。'))return;if(!confirm('再次确认：真的要清除所有数据吗？'))return;tasks=[];reviews={};goals=[];userProfile=null;lastActiveDate='';currentViewDate=todayStr();localStorage.removeItem(STORAGE_KEY_TASKS);localStorage.removeItem(STORAGE_KEY_REVIEWS);localStorage.removeItem(STORAGE_KEY_GOALS);localStorage.removeItem(STORAGE_KEY_USER_PROFILE);localStorage.removeItem(STORAGE_KEY_LAST_DATE);localStorage.setItem('schema_version',SCHEMA_VERSION);showDataMsg('success','所有数据已清除');updateDataInfo();renderAll()}
+function showDataMsg(type,msg){$dataMsg.className='data-msg '+type;$dataMsg.textContent=msg;$dataMsg.style.display='block';setTimeout(function(){$dataMsg.style.display='none'},4000)}
+function updateDataInfo(){var ad=getAllTrackedDates(),rc=Object.keys(reviews).filter(function(d){return reviews[d]&&reviews[d].trim()}).length;$dataInfo.textContent='Schema v'+SCHEMA_VERSION+' | '+ad.length+' 天数据 | '+tasks.length+' 个习惯 | '+goals.length+' 个目标 | '+rc+' 条复盘 | ~'+Math.round(JSON.stringify(collectAllData()).length/1024)+' KB'}
+/* Theme */
+function loadTheme(){var s=localStorage.getItem(STORAGE_KEY_THEME);if(s==='dark')document.documentElement.setAttribute('data-theme','dark');else if(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');updateThemeButton()}
+function toggleTheme(){var isDark=document.documentElement.getAttribute('data-theme')==='dark';if(isDark){document.documentElement.removeAttribute('data-theme');localStorage.setItem(STORAGE_KEY_THEME,'light')}else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem(STORAGE_KEY_THEME,'dark')}updateThemeButton()}
+function updateThemeButton(){document.getElementById('btn-toggle-theme').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'浅色模式':'深色模式'}
+function checkSchemaVersion(){var s=localStorage.getItem('schema_version'),v=s?parseInt(s):0;if(v<SCHEMA_VERSION){if(v<3){tasks.forEach(function(t){if(!t.pillar)t.pillar='经世';if(!t.frequency)t.frequency='daily';if(!t.goalId&&t.goalId!==null)t.goalId=null;if(!t.history)t.history={}});saveTasks()}localStorage.setItem('schema_version',SCHEMA_VERSION)}}
+/* Init & Events */
+function init(){
+  bindDOM();
+  loadTheme();loadData();loadGoals();loadUserProfile();loadStateHistory();loadMilestones();loadNPCLog();loadNPCRoster();checkSchemaVersion();repairDataIntegrity();checkDailyRefresh();currentViewDate=todayStr();
+  if(!checkFirstVisit())renderAll();
+  // Events
+  $addBtn.addEventListener('click',addTask);$taskInput.addEventListener('keydown',function(e){if(e.key==='Enter')addTask()});
+  $btnRefreshChronicle.addEventListener('click',function(){var t=todayStr();reviews[t]=chronicleToday(t);saveReviews();renderReview()});
+  $tabButtons.forEach(function(b){b.addEventListener('click',function(){switchTab(this.getAttribute('data-tab'))})});
+  $datePrev.addEventListener('click',goToPreviousDay);$dateNext.addEventListener('click',goToNextDay);$dateNavToday.addEventListener('click',goToToday);
+  $heatmapPrev.addEventListener('click',function(){analysisMonthOffset--;renderMonthHeatmap()});$heatmapNext.addEventListener('click',function(){analysisMonthOffset++;renderMonthHeatmap()});
+  ge('chronicle-search').addEventListener('change',function(){renderChronicle()});ge('chronicle-search-clear').addEventListener('click',function(){ge('chronicle-search').value='';renderChronicle()});
+  qsAll('.chart-tab').forEach(function(t){t.addEventListener('click',function(){var p=this.parentElement;p.querySelectorAll('.chart-tab').forEach(function(x){x.classList.remove('active')});this.classList.add('active');var k=this.getAttribute('data-chart');ge('weekly-trends-container').style.display=k==='trends'?'block':'none';ge('habit-consistency-container').style.display=k==='habits'?'block':'none'})});
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'&&!e.target.closest('input,textarea'))goToPreviousDay();else if(e.key==='ArrowRight'&&!e.target.closest('input,textarea'))goToNextDay();else if(e.key==='t'&&!e.target.closest('input,textarea'))goToToday()});
+  $welcomeStart.addEventListener('click',handleWelcomeStart);$welcomeSkip.addEventListener('click',handleWelcomeSkip);
+  $welcomeIdentity.addEventListener('keydown',function(e){if(e.key==='Enter')handleWelcomeStart()});
+  $welcomeTemplates.addEventListener('click',function(e){var b=e.target.closest('.welcome-template');if(b)handleTemplateClick(b)});
+  var $wc=document.getElementById('welcome-card');if($wc)$wc.addEventListener('click',function(e){var nb=e.target.closest('.welcome-next');if(nb){var ns=parseInt(nb.getAttribute('data-next'));if(ns)showWelcomeStep(ns)}});
+  $cancelGoal.addEventListener('click',function(){$addGoalForm.classList.remove('open');$goalsToggle.textContent='+ 订立';$newGoalName.value=''});
+  $saveGoal.addEventListener('click',function(){var n=$newGoalName.value.trim();if(!n)return;var pid=$goalParentSelect.value||null;goals.push({id:'goal_'+Date.now()+'_'+Math.random().toString(36).substr(2,6),name:n,level:_selectedGoalLevel,parentId:pid,createdAt:todayStr()});saveGoals();$newGoalName.value='';$addGoalForm.classList.remove('open');$goalsToggle.textContent='+ 订立';renderAll()});
+  $goalsToggle.addEventListener('click',function(){var io=$addGoalForm.classList.toggle('open');$goalsToggle.textContent=io?'− 收起':'+ 订立';if(io){$newGoalName.focus();$goalParentSelect.innerHTML='<option value="">母目标（可选，用于构建层级）</option>'+goals.map(function(g){return'<option value="'+g.id+'">'+escapeHtml(g.name)+'</option>'}).join('')}});
+  $newGoalName.addEventListener('keydown',function(e){if(e.key==='Enter')$saveGoal.click()});
+  $goalLevelSelect.addEventListener('click',function(e){var b=e.target.closest('.goal-level-opt');if(!b)return;$goalLevelSelect.querySelectorAll('.goal-level-opt').forEach(function(x){x.classList.remove('selected')});b.classList.add('selected');_selectedGoalLevel=b.getAttribute('data-level')});
+  $dataToggle.addEventListener('click',function(){var io=$dataPanel.classList.toggle('open');if(io){updateDataInfo();$settingsName.value=(userProfile&&userProfile.name)||'';var at2=ge('settings-auto-title');if(at2)at2.textContent=getAutoTitle();var av=getUserAvatar();if(av.indexOf('data:image/')===0){$avatarPreviewImg.src=av;$avatarPreviewImg.style.display='block';$avatarPreviewText.style.display='none'}else{$avatarPreviewText.textContent=av;$avatarPreviewImg.style.display='none';$avatarPreviewText.style.display='block'}_pendingAvatarData=null}});
+  $btnSaveCharacter.addEventListener('click',function(){if(!userProfile)userProfile={createdAt:todayStr()};userProfile.name=$settingsName.value.trim();userProfile.title=getAutoTitle();if(_pendingAvatarData){userProfile.avatar=_pendingAvatarData;_pendingAvatarData=null}saveUserProfile();showDataMsg('success','已保存');renderAll()});
+  $btnExport.addEventListener('click',exportData);$btnImport.addEventListener('click',function(){$importFileInput.click()});
+  $importFileInput.addEventListener('change',function(e){if(e.target.files&&e.target.files[0]){importData(e.target.files[0]);$importFileInput.value=''}});
+  $btnClearData.addEventListener('click',clearAllData);$btnToggleTheme.addEventListener('click',toggleTheme);
+  $coachDismiss.addEventListener('click',function(){_coachDismissed=!0;$coachSection.style.display='none'});
+  ge('npc-btn').addEventListener('click',function(){renderNPCRoster();ge('npc-modal').classList.add('open')});
+  ge('npc-modal-close').addEventListener('click',function(){ge('npc-modal').classList.remove('open')});
+  ge('npc-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+  var $cropCanvas=ge('crop-canvas'),$cropZoom=ge('crop-zoom');
+  $cropCanvas.addEventListener('mousedown',cropStart);$cropCanvas.addEventListener('touchstart',cropStart,{passive:!1});
+  window.addEventListener('mousemove',cropMove);window.addEventListener('touchmove',cropMove,{passive:!1});
+  window.addEventListener('mouseup',cropEnd);window.addEventListener('touchend',cropEnd);
+  $cropZoom.addEventListener('input',cropZoomChange);
+  ge('crop-confirm').addEventListener('click',confirmCrop);
+  ge('crop-cancel').addEventListener('click',closeCrop);
+  window.addEventListener('beforeunload',flushPendingSaves);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)flushPendingSaves()});
+  setInterval(function(){var t=todayStr();if(lastActiveDate!==t){checkDailyRefresh();renderAll()}},60000);
+}
+document.addEventListener('DOMContentLoaded',init);
+})();</script>
+
+<!-- ═══ Avatar Crop Overlay ═══ -->
+<div id="crop-overlay" style="display:none;position:fixed;inset:0;background:rgba(22,19,18,0.92);z-index:2000;flex-direction:column;touch-action:none;">
+  <canvas id="crop-canvas" style="position:absolute;inset:0;width:100%;height:100%;cursor:grab;"></canvas>
+  <div id="crop-hint" style="position:fixed;top:1rem;left:0;right:0;text-align:center;color:rgba(255,255,255,0.45);font-size:0.72rem;pointer-events:none;font-family:system-ui,sans-serif;">拖拽调整 · 滑块缩放</div>
+  <div style="position:fixed;bottom:0;left:0;right:0;padding:0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));display:flex;align-items:center;gap:0.6rem;z-index:2001;">
+    <input type="range" id="crop-zoom" min="30" max="400" value="100" style="flex:1;height:28px;accent-color:var(--color-celadon-dark);">
+    <button id="crop-cancel" style="padding:0.45rem 0.9rem;border:1px solid rgba(255,255,255,0.25);border-radius:var(--radius-sm);background:transparent;color:rgba(255,255,255,0.7);font-size:0.82rem;cursor:pointer;min-height:44px;font-family:system-ui,sans-serif;">取消</button>
+    <button id="crop-confirm" style="padding:0.45rem 1.2rem;border:none;border-radius:var(--radius-sm);background:var(--color-celadon);color:#fff;font-size:0.82rem;cursor:pointer;min-height:44px;font-weight:600;font-family:system-ui,sans-serif;">确定</button>
+  </div>
+</div>
+
+<!-- ═══ NPC Roster Modal ═══ -->
+<div class="npc-modal" id="npc-modal">
+  <div class="npc-modal-card">
+    <div class="npc-modal-header">
+      <span class="npc-modal-title">朝中诸臣</span>
+      <button class="npc-modal-close" id="npc-modal-close" aria-label="关闭">×</button>
+    </div>
+    <div id="npc-modal-body"></div>
+  </div>
+</div>
+</body>
+</html>
